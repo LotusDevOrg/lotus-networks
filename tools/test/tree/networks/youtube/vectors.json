@@ -1,0 +1,123 @@
+{
+  "spec": 1,
+  "network": "youtube",
+  "target": [
+    { "address": "https://www.youtube.com/watch?v=Example-idQ", "kind": "video", "profile": "v:Example-idQ", "claimed": [], "permalink": "https://www.youtube.com/watch?v=Example-idQ" },
+    { "address": "https://youtu.be/Example-idQ", "kind": "video", "profile": "v:Example-idQ", "claimed": [], "permalink": "https://www.youtube.com/watch?v=Example-idQ" },
+    { "address": "https://www.youtube.com/shorts/Example-idQ", "kind": "video", "profile": "v:Example-idQ", "claimed": [], "permalink": "https://www.youtube.com/watch?v=Example-idQ" },
+    { "address": "https://www.youtube.com/watch?v=-_-_-_-_-_A", "kind": "video", "profile": "v:-_-_-_-_-_A", "claimed": [], "permalink": "https://www.youtube.com/watch?v=-_-_-_-_-_A" },
+    { "address": "https://www.youtube.com/channel/UCexampleexampleexample_", "kind": "channel", "profile": "UCexampleexampleexample_", "claimed": [], "permalink": "https://www.youtube.com/channel/UCexampleexampleexample_" }
+  ],
+  "same": [
+    {
+      "address": "https://www.youtube.com/watch?v=Example-idQ",
+      "claimed": [],
+      "variants": [
+        "https://youtu.be/Example-idQ",
+        "https://youtu.be/Example-idQ?si=abc",
+        "https://youtu.be/Example-idQ/",
+        "https://youtube.com/watch?v=Example-idQ",
+        "https://m.youtube.com/watch?v=Example-idQ&t=42s",
+        "https://www.youtube.com/watch?t=42&v=Example-idQ",
+        "https://www.youtube.com/watch?v=Example-idQ&list=PLexample&index=2",
+        "https://www.youtube.com/watch?v=Example-idQ&utm_term=a%20b",
+        "https://www.youtube.com/watch?v=Example-idQ#t=42",
+        "https://www.youtube.com/watch/?v=Example-idQ",
+        "https://www.youtube.com/shorts/Example-idQ",
+        "https://youtube.com/shorts/Example-idQ",
+        "https://m.youtube.com/shorts/Example-idQ?feature=share",
+        "HTTPS://WWW.YOUTUBE.COM/watch?v=Example-idQ"
+      ]
+    },
+    {
+      "address": "https://www.youtube.com/channel/UCexampleexampleexample_",
+      "claimed": [],
+      "variants": [
+        "https://youtube.com/channel/UCexampleexampleexample_",
+        "https://m.youtube.com/channel/UCexampleexampleexample_/",
+        "https://www.youtube.com/channel/UCexampleexampleexample_?si=abc"
+      ]
+    }
+  ],
+  "none": [
+    { "address": "https://www.youtube.com/@somename", "reason": "needs_lookup" },
+    { "address": "https://www.youtube.com/@some.name/videos", "reason": "needs_lookup" },
+    { "address": "https://www.youtube.com/playlist?list=PLexample", "reason": "not_an_item" },
+    { "address": "https://www.youtube.com/watch?v=Example-idQ&lc=UgExample", "reason": "not_an_item", "why": "a comment on the video" },
+    { "address": "https://youtu.be/Example-idQ?lc=UgExample", "reason": "not_an_item", "why": "a comment on the video" },
+    { "address": "https://www.youtube.com/shorts/Example-idQ?lc=UgExample", "reason": "not_an_item", "why": "a comment on the video" },
+    { "address": "https://youtu.be/Example-idQ?v=AbCdEfGhIjA", "why": "two videos in one address: the site opens the one of v" },
+    { "address": "https://www.youtube.com/shorts/Example-idQ?v=AbCdEfGhIjA", "why": "two videos in one address: the site opens the one of v" },
+    { "address": "https://youtu.be/Example-idQ?si=abc&v=AbCdEfGhIjA", "why": "two videos in one address: the site opens the one of v" },
+    { "address": "https://youtu.be/Example-idQ?%76=AbCdEfGhIjA", "reason": "not_an_item", "why": "two videos in one address: the site opens the one of v" },
+    { "address": "https://www.youtube.com/watch?v=Example-id", "why": "ten characters" },
+    { "address": "https://www.youtube.com/watch?v=Example-idQQ", "why": "twelve characters" },
+    { "address": "https://www.youtube.com/watch?v=Example-idR", "why": "an id that does not survive packing into 8 bytes and unpacking" },
+    { "address": "https://youtu.be/Example-idR", "why": "an id that does not survive packing into 8 bytes and unpacking" },
+    { "address": "https://www.youtube.com/watch?v=AAAAAAAAAAA", "why": "8 zero bytes are no id" },
+    { "address": "https://www.youtube.com/watch?v=Example-id%51" },
+    { "address": "https://www.youtube.com/watch?v=Example-idQ&v=Example-idQ", "why": "the parameter is there twice" },
+    { "address": "https://www.youtube.com/watch?v=Example-idQ&v=AbCdEfGhIjA", "why": "the parameter is there twice" },
+    { "address": "https://www.youtube.com/watch?v=Example-idQ&%76=AbCdEfGhIjA", "reason": "not_an_item", "why": "a parameter name in disguise: it could be any name" },
+    { "address": "https://www.youtube.com/watch?v=Example-idQ?si=abc" },
+    { "address": "https://www.youtube.com/watch?v=" },
+    { "address": "https://www.youtube.com/watch?v" },
+    { "address": "https://www.youtube.com/watch" },
+    { "address": "https://www.youtube.com/watch?V=Example-idQ" },
+    { "address": "https://www.youtube.com/watch#v=Example-idQ" },
+    { "address": "https://www.youtube.com/watch/Example-idQ" },
+    { "address": "https://www.youtube.com/Example-idQ", "why": "this short form belongs to youtu.be" },
+    { "address": "https://www.youtube.com/shorts/Example-idQ/more" },
+    { "address": "https://www.youtube.com/results?search_query=lotus" },
+    { "address": "https://www.youtube.com/channel/UCexample" },
+    { "address": "https://www.youtube.com/channel/XXexampleexampleexample_" },
+    { "address": "https://www.youtube.com/channel/ucexampleexampleexample_" },
+    { "address": "https://www.youtube.com/c/somename" },
+    { "address": "https://www.youtube.com/" },
+    { "address": "https://youtu.be/watch?v=Example-idQ", "why": "this host takes the whole path for the id: the video is not shown" },
+    { "address": "https://youtu.be/shorts/Example-idQ" },
+    { "address": "https://youtu.be/channel/UCexampleexampleexample_" },
+    { "address": "https://youtu.be/" }
+  ],
+  "forgery": [
+    "http://www.youtube.com/watch?v=Example-idQ",
+    "https://youtube.com@other.example/watch?v=Example-idQ",
+    "https://other.example@www.youtube.com/watch?v=Example-idQ",
+    "https://youtube.com.other.example/watch?v=Example-idQ",
+    "https://other.example/www.youtube.com/watch?v=Example-idQ",
+    "https://wwwyoutube.com/watch?v=Example-idQ",
+    "https://music.youtube.com.example/watch?v=Example-idQ",
+    "https://www.youtube.com./watch?v=Example-idQ",
+    "https://www.youtube.com:443/watch?v=Example-idQ",
+    "https://www.youtube.com:8443/watch?v=Example-idQ",
+    "https://www.youtube%2ecom/watch?v=Example-idQ",
+    "https://www.youtube.com/watch%3Fv=Example-idQ",
+    "https://www.youtube.com/%77atch?v=Example-idQ",
+    "https://www.youtube.com/%2577atch?v=Example-idQ",
+    "https://youtu.be/%45xample-idQ",
+    "https://youtu.be/../Example-idQ",
+    "https://youtu.be//Example-idQ",
+    "https://www.youtube.com\\watch?v=Example-idQ",
+    "https://youtu.be\\@other.example/Example-idQ",
+    "https://\u0443outube.com/watch?v=Example-idQ",
+    "https://www.y\u043eutube.com/watch?v=Example-idQ",
+    "https://www.youtube.com/watch?v=Example-id\u051a",
+    "https://xn--outube-c1h.com/watch?v=Example-idQ",
+    "www.youtube.com/watch?v=Example-idQ"
+  ],
+  "short_link": [
+    "https://bit.ly/AbCdEf",
+    "https://yt.be/AbCdEf",
+    "https://t.co/AbCdEf1234"
+  ],
+  "not_the_same": [
+    ["https://www.youtube.com/watch?v=Example-idQ", "https://www.youtube.com/channel/UCexampleexampleexample_"],
+    ["https://www.youtube.com/watch?v=Example-idQ", "https://www.youtube.com/watch?v=Example-idA"],
+    ["https://www.youtube.com/watch?v=Example-idQ", "https://www.youtube.com/watch?v=eXAMPLE-idQ"]
+  ],
+  "chain": [
+    { "address": "https://www.youtube.com/watch?v=Example-idQ", "direction": "for", "script": "6a0452414e4b51010a0d763a4578616d706c652d696451" },
+    { "address": "https://www.youtube.com/watch?v=Example-idQ", "direction": "against", "script": "6a0452414e4b00010a0d763a4578616d706c652d696451" },
+    { "address": "https://www.youtube.com/channel/UCexampleexampleexample_", "direction": "for", "script": "6a0452414e4b51010a1855436578616d706c656578616d706c656578616d706c655f" }
+  ]
+}

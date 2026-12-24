@@ -1,0 +1,24 @@
+{
+  "about": "Which hosts count as one site, and which texts are no host. A definition kept outside this repository takes no host on the site of a network that is here. The same examples hold for every program that takes such a definition.",
+  "one_site": [
+    ["x.com", "x.com"],
+    ["pro.x.com", "x.com"],
+    ["a.b.x.com", "x.com"],
+    ["x.com", "www.x.com"],
+    ["m.first.example", "www.first.example"],
+    ["a.www.first.example", "www.first.example"],
+    ["a.co.uk", "b.co.uk"],
+    ["co.uk", "a.co.uk"]
+  ],
+  "two_sites": [
+    ["notx.com", "x.com"],
+    ["x.com.example", "x.com"],
+    ["x.co", "x.com"],
+    ["youtube.example", "youtube.com"],
+    ["me.example", "t.me"]
+  ],
+  "no_host": [
+    "X.com", "pro.X.com", "x.com.", "pro.x.com.", ".x.com", "x..com", "x.com:443", "a@x.com", "x.com/a", "x%2ecom", " x.com", "x\u3002com", "\u0445.com",
+    "xn--x-7sb.com", "pro.xn--x-7sb.com", "x.xn--com-9ub", "com", "1.2.3.4", ""
+  ]
+}

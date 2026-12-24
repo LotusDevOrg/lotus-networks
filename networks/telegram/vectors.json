@@ -1,0 +1,255 @@
+{
+  "spec": 1,
+  "network": "telegram",
+  "target": [
+    { "address": "https://t.me/c/1234567890/4242", "kind": "message", "profile": "-1001234567890", "post": "4242", "claimed": [], "permalink": "https://t.me/c/1234567890/4242" },
+    { "address": "https://t.me/c/9999999999/1", "kind": "message", "profile": "-1009999999999", "post": "1", "claimed": [], "permalink": "https://t.me/c/9999999999/1" }
+  ],
+  "same": [
+    {
+      "address": "https://t.me/c/1234567890/4242",
+      "claimed": [],
+      "variants": [
+        "https://t.me/c/1234567890/4242/",
+        "https://t.me/c/1234567890/4242?single",
+        "https://t.me/c/1234567890/4242?thread=7",
+        "https://t.me/c/1234567890/4242?utm_source=share",
+        "https://t.me/c/1234567890/4242#x",
+        "https://T.ME/c/1234567890/4242",
+        "HTTPS://t.me/c/1234567890/4242"
+      ]
+    }
+  ],
+  "none": [
+    { "address": "https://t.me/example_channel", "reason": "needs_lookup" },
+    { "address": "https://t.me/example_channel/4242", "reason": "needs_lookup" },
+    { "address": "https://t.me/example_channel/4242?single", "reason": "needs_lookup" },
+    { "address": "https://t.me/example_channel/7/4242", "reason": "needs_lookup" },
+    { "address": "https://t.me/s/example_channel", "reason": "needs_lookup" },
+    { "address": "https://t.me/s/example_channel/4242", "reason": "needs_lookup" },
+    { "address": "https://t.me/s/Example_Channel?before=4242", "reason": "needs_lookup" },
+    { "address": "https://t.me/joinchat/AbCdEfGhIjKlMnOp", "reason": "not_an_item" },
+    { "address": "https://t.me/share/url?url=https://t.me/c/1234567890/4242", "reason": "not_an_item" },
+    { "address": "https://t.me/addstickers/ExampleStickers", "reason": "not_an_item" },
+    { "address": "https://t.me/c/1234567890/4242?comment=7", "reason": "not_an_item", "why": "a comment on the message: it is in another chat, whose number is not in the link" },
+    { "address": "https://t.me/example_channel/4242?comment=7", "reason": "not_an_item", "why": "a comment on the message: it is in another chat, whose number is not in the link" },
+    { "address": "https://t.me/s/example_channel/4242?comment=7", "reason": "not_an_item", "why": "a comment on the message: it is in another chat, whose number is not in the link" },
+    { "address": "https://t.me" },
+    { "address": "https://t.me/" },
+    { "address": "https://t.me/c" },
+    { "address": "https://t.me/c/1234567890" },
+    { "address": "https://t.me/c/1234567890/" },
+    { "address": "https://t.me/c/1234567890/0" },
+    { "address": "https://t.me/c/1234567890/042" },
+    { "address": "https://t.me/c/1234567890/abc" },
+    { "address": "https://t.me/c/1234567890/18446744073709551616" },
+    { "address": "https://t.me/c/1234567890/7/4242", "why": "a topic and a message: not covered yet" },
+    { "address": "https://t.me/c/example_channel/4242" },
+    { "address": "https://t.me/c/-1001234567890/4242" },
+    { "address": "https://t.me/C/1234567890/4242" },
+    { "address": "https://t.me/c/123456789/4242", "why": "-100 followed by the number is the chat id only for numbers of ten digits" },
+    { "address": "https://t.me/c/12345678901/4242", "why": "-100 followed by the number is the chat id only for numbers of ten digits" },
+    { "address": "https://t.me/c/0123456789/4242", "why": "a number has one spelling: no leading zero" },
+    { "address": "https://t.me/+AbCdEfGhIjKlMnOp" }
+  ],
+  "forgery": [
+    "http://t.me/c/1234567890/4242",
+    "https://t.me@other.example/c/1234567890/4242",
+    "https://other.example@t.me/c/1234567890/4242",
+    "https://other.example/t.me/c/1234567890/4242",
+    "https://t.me.other.example/c/1234567890/4242",
+    "https://example.t.me/c/1234567890/4242",
+    "https://t.me.example/c/1234567890/4242",
+    "https://t.me./c/1234567890/4242",
+    "https://t.me:443/c/1234567890/4242",
+    "https://t.me:8443/c/1234567890/4242",
+    "https://t%2eme/c/1234567890/4242",
+    "https://t.me/c%2F1234567890%2F4242",
+    "https://t.me/c/1234567890/42%342",
+    "https://t.me/c/1234567890%252F4242",
+    "https://t.me/c/1234567890/4242/..",
+    "https://t.me/c/1234567890/../1234567891/4242",
+    "https://t.me/c//1234567890/4242",
+    "https://t.me//c/1234567890/4242",
+    "https://t.me\\c\\1234567890\\4242",
+    "https://t.me\\@other.example/c/1234567890/4242",
+    "https://\u0442.me/c/1234567890/4242",
+    "https://t.m\u0435/c/1234567890/4242",
+    "https://t.me/c/\u0661234567890/4242",
+    "tg://privatepost?channel=1234567890&post=4242",
+    "t.me/c/1234567890/4242"
+  ],
+  "short_link": [
+    "https://bit.ly/AbCdEf",
+    "https://t.co/AbCdEf1234"
+  ],
+  "page_id": [
+    {
+      "address": "https://t.me/example_channel/4242",
+      "page": { "address": "https://t.me/s/example_channel", "attributes": { "data-post": "example_channel/4242", "data-view": { "base64url": "{\"c\":-1001234567,\"p\":4242,\"t\":1700000000,\"h\":\"0123456789abcdef01\"}" } } },
+      "target": { "kind": "message", "profile": "-1001001234567", "post": "4242", "claimed": [], "permalink": "https://t.me/c/1001234567/4242" },
+      "why": "\"c\" is minus the number of the channel, not its chat id, also when it starts with -100 like this one: the chat id is -100 and then the number"
+    },
+    {
+      "address": "https://t.me/example_channel/4242",
+      "page": { "address": "https://t.me/s/example_channel", "attributes": { "data-post": "example_channel/4242", "data-view": { "base64url": "{\"c\":-1234567890,\"p\":4242,\"t\":1700000000,\"h\":\"0123456789abcdef01\"}" } } },
+      "target": { "kind": "message", "profile": "-1001234567890", "post": "4242", "claimed": [], "permalink": "https://t.me/c/1234567890/4242" }
+    },
+    {
+      "address": "https://t.me/s/Example_Channel/4242?before=5000",
+      "page": { "address": "https://t.me/s/example_channel", "attributes": { "data-post": "example_channel/4242", "data-view": { "base64url": "{\"c\":-1001234567,\"p\":4242,\"t\":1700000000,\"h\":\"0123456789abcdef01\"}" } } },
+      "target": { "kind": "message", "profile": "-1001001234567", "post": "4242", "claimed": [], "permalink": "https://t.me/c/1001234567/4242" }
+    },
+    {
+      "address": "https://t.me/example_channel/4242",
+      "page": { "address": "https://t.me/s/example_channel", "attributes": { "data-post": "example_channel/4250", "data-view": { "base64url": "{\"c\":-1001234567,\"p\":4250,\"t\":1700000000,\"h\":\"0123456789abcdef01\"}" } } },
+      "target": null,
+      "why": "the element of another message of the channel"
+    },
+    {
+      "address": "https://t.me/example_channel/4242",
+      "page": { "address": "https://t.me/s/example_channel", "attributes": { "data-post": "other_channel/4242", "data-view": { "base64url": "{\"c\":-1001234567,\"p\":4242,\"t\":1700000000,\"h\":\"0123456789abcdef01\"}" } } },
+      "target": null,
+      "why": "a message of another channel, with the same message number"
+    },
+    {
+      "address": "https://t.me/s/example_channel/4242",
+      "page": { "address": "https://t.me/s/example_channel", "attributes": { "data-post": "other_channel/4242", "data-view": { "base64url": "{\"c\":-1001234567,\"p\":4242,\"t\":1700000000,\"h\":\"0123456789abcdef01\"}" } } },
+      "target": null
+    },
+    {
+      "address": "https://t.me/example_channel/4242",
+      "page": { "address": "https://t.me/s/example_channel", "attributes": { "data-post": "example_channel/4250", "data-view": { "base64url": "{\"c\":-1001234567,\"p\":4242,\"t\":1700000000,\"h\":\"0123456789abcdef01\"}" } } },
+      "target": null,
+      "why": "the two attributes are not about the same message"
+    },
+    {
+      "address": "https://t.me/example_channel/4242",
+      "page": { "address": "https://t.me/s/example_channel", "attributes": { "data-post": "example_channel/4242", "data-view": { "base64url": "{\"c\":-1001234567,\"p\":4250,\"t\":1700000000,\"h\":\"0123456789abcdef01\"}" } } },
+      "target": null,
+      "why": "the same, the other way round"
+    },
+    {
+      "address": "https://t.me/example_channel/4242",
+      "page": { "address": "https://t.me/s/example_channel", "attributes": { "data-post": "example_channel/4242", "data-view": { "base64url": "{\"c\":-1001234567,\"p\":\"4242g\"}" } } },
+      "target": null,
+      "why": "a message that is part of an album does not give its number as a number"
+    },
+    {
+      "address": "https://t.me/example_channel/4242",
+      "page": { "address": "https://t.me/s/example_channel", "attributes": { "data-post": "example_channel/4242", "data-view": { "base64url": "{\"c\":1001234567,\"p\":4242}" } } },
+      "target": null,
+      "why": "not negative: not a channel"
+    },
+    {
+      "address": "https://t.me/example_channel/4242",
+      "page": { "address": "https://t.me/s/example_channel", "attributes": { "data-post": "example_channel/4242", "data-view": { "base64url": "{\"c\":0,\"p\":4242}" } } },
+      "target": null
+    },
+    {
+      "address": "https://t.me/example_channel/4242",
+      "page": { "address": "https://t.me/s/example_channel", "attributes": { "data-post": "example_channel/4242", "data-view": { "base64url": "{\"c\":\"-1001234567\",\"p\":4242}" } } },
+      "target": null,
+      "why": "a text where a whole number is expected"
+    },
+    {
+      "address": "https://t.me/example_channel/4242",
+      "page": { "address": "https://t.me/s/example_channel", "attributes": { "data-post": "example_channel/4242", "data-view": { "base64url": "{\"c\":-1001234567.5,\"p\":4242}" } } },
+      "target": null
+    },
+    {
+      "address": "https://t.me/example_channel/4242",
+      "page": { "address": "https://t.me/s/example_channel", "attributes": { "data-post": "example_channel/4242", "data-view": { "base64url": "{\"c\":-1001001234567,\"p\":4242}" } } },
+      "target": null,
+      "why": "a chat id where the bare number is expected"
+    },
+    {
+      "address": "https://t.me/example_channel/4242",
+      "page": { "address": "https://t.me/s/example_channel", "attributes": { "data-post": "example_channel/4242", "data-view": { "base64url": "{\"c\":-123456789,\"p\":4242}" } } },
+      "target": null,
+      "why": "-100 followed by the number is the chat id only for numbers of ten digits"
+    },
+    {
+      "address": "https://t.me/example_channel/4242",
+      "page": { "address": "https://t.me/s/example_channel", "attributes": { "data-post": "example_channel/4242", "data-view": { "base64url": "{\"p\":4242}" } } },
+      "target": null
+    },
+    {
+      "address": "https://t.me/example_channel/4242",
+      "page": { "address": "https://t.me/s/example_channel", "attributes": { "data-post": "example_channel/4242" } },
+      "target": null,
+      "why": "the site removes data-view once a message was on screen"
+    },
+    {
+      "address": "https://t.me/example_channel/4242",
+      "page": { "address": "https://t.me/s/example_channel", "attributes": { "data-view": { "base64url": "{\"c\":-1001234567,\"p\":4242,\"t\":1700000000,\"h\":\"0123456789abcdef01\"}" } } },
+      "target": null
+    },
+    {
+      "address": "https://t.me/example_channel/4242",
+      "page": { "address": "https://t.me/s/example_channel", "attributes": { "data-post": "example_channel/4242", "data-view": "{\"c\":-1001234567,\"p\":4242}" } },
+      "target": null,
+      "why": "not base64url"
+    },
+    {
+      "address": "https://t.me/example_channel/4242",
+      "page": { "address": "https://t.me/s/example_channel", "attributes": { "data-post": "example_channel/4242", "data-view": "" } },
+      "target": null
+    },
+    {
+      "address": "https://t.me/example_channel/4242",
+      "page": { "address": "https://other.example/s/example_channel", "attributes": { "data-post": "example_channel/4242", "data-view": { "base64url": "{\"c\":-1001234567,\"p\":4242}" } } },
+      "target": null,
+      "why": "a page of another site: anyone can write such attributes"
+    },
+    {
+      "address": "https://t.me/example_channel/4242",
+      "page": { "address": "https://t.me.other.example/s/example_channel", "attributes": { "data-post": "example_channel/4242", "data-view": { "base64url": "{\"c\":-1001234567,\"p\":4242}" } } },
+      "target": null,
+      "why": "a page of a look-alike host"
+    },
+    {
+      "address": "https://t.me/example_channel/4242",
+      "page": { "address": "https://\u0442.me/s/example_channel", "attributes": { "data-post": "example_channel/4242", "data-view": { "base64url": "{\"c\":-1001234567,\"p\":4242}" } } },
+      "target": null,
+      "why": "a page of a look-alike host, with a letter of another script"
+    },
+    {
+      "address": "https://t.me/example_channel/4242",
+      "page": { "address": "http://t.me/s/example_channel", "attributes": { "data-post": "example_channel/4242", "data-view": { "base64url": "{\"c\":-1001234567,\"p\":4242}" } } },
+      "target": null,
+      "why": "a page that is not https"
+    },
+    {
+      "address": "https://t.me/example_channel/4242",
+      "page": { "attributes": { "data-post": "example_channel/4242", "data-view": { "base64url": "{\"c\":-1001234567,\"p\":4242}" } } },
+      "target": null,
+      "why": "the address of the page is not given"
+    }
+  ],
+  "not_the_same": [
+    ["https://t.me/c/1234567890/4242", "https://t.me/c/1234567890/4243"],
+    ["https://t.me/c/1234567890/4242", "https://t.me/c/1234567891/4242"]
+  ],
+  "chain": [
+    { "address": "https://t.me/c/1234567890/4242", "direction": "for", "script": "6a0452414e4b5101030e2d31303031323334353637383930080000000000001092" },
+    { "address": "https://t.me/c/1234567890/4242", "direction": "against", "script": "6a0452414e4b0001030e2d31303031323334353637383930080000000000001092" }
+  ],
+  "old": [
+    {
+      "script": "6a0452414e4b5101030e2d3130303132333435363738393008000000000000109210406578616d706c655f6368616e6e656c",
+      "direction": "for", "kind": "message", "profile": "-1001234567890", "post": "4242",
+      "why": "with a display name (@example_channel), which is a label and never part of the target"
+    },
+    {
+      "script": "6a0452414e4b5101030e2d31303031323334353637383930",
+      "direction": "for", "kind": null, "profile": "-1001234567890",
+      "why": "a vote on a channel itself: readable, but no address of this definition leads to it"
+    },
+    {
+      "script": "6a0452414e4b51010309313233343536373839",
+      "direction": "for", "kind": null, "profile": "123456789",
+      "why": "a vote on a person or a bot"
+    }
+  ]
+}

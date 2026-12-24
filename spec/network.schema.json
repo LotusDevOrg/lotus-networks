@@ -1,0 +1,196 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/LotusDevOrg/lotus-networks/spec/network.schema.json",
+  "title": "Network definition, spec 1",
+  "description": "The shape of networks/<id>/network.json. The rules a schema cannot say are in DEFINITION.md; the check tool runs both.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["spec", "id", "name", "status", "rank", "hosts", "vars", "targets", "refuse", "permalink"],
+  "properties": {
+    "spec": { "const": 1 },
+    "id": { "$ref": "#/$defs/identifier" },
+    "name": {
+      "description": "The brand name: one text, or one per language.",
+      "anyOf": [
+        { "$ref": "#/$defs/label" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["en", "fr", "de", "es", "it", "ru", "zh", "fil", "tl", "ceb", "id"],
+          "properties": {
+            "en": { "$ref": "#/$defs/label" },
+            "fr": { "$ref": "#/$defs/label" },
+            "de": { "$ref": "#/$defs/label" },
+            "es": { "$ref": "#/$defs/label" },
+            "it": { "$ref": "#/$defs/label" },
+            "ru": { "$ref": "#/$defs/label" },
+            "zh": { "$ref": "#/$defs/label" },
+            "fil": { "$ref": "#/$defs/label" },
+            "tl": { "$ref": "#/$defs/label" },
+            "ceb": { "$ref": "#/$defs/label" },
+            "id": { "$ref": "#/$defs/label" }
+          }
+        }
+      ]
+    },
+    "status": { "enum": ["proposed", "reserved", "active", "frozen"] },
+    "rank": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "byte", "named_from", "layout"],
+      "properties": {
+        "name": { "$ref": "#/$defs/identifier" },
+        "byte": {
+          "description": "The number of register.json; null until one is assigned.",
+          "anyOf": [{"type": "integer", "minimum": 0, "maximum": 255}, {"type": "null"}]
+        },
+        "named_from": {
+          "description": "The Lotus release from which a node knows the name; null when none does.",
+          "anyOf": [
+            { "type": "string", "pattern": "^(0|[1-9][0-9]{0,3})(\\.(0|[1-9][0-9]{0,3})){2}$" },
+            { "type": "null" }
+          ]
+        },
+        "layout": { "const": "plain" }
+      }
+    },
+    "hosts": { "$ref": "#/$defs/hosts" },
+    "vars": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 64,
+      "propertyNames": { "pattern": "^[a-z][a-z0-9_]{0,31}$" },
+      "additionalProperties": { "$ref": "#/$defs/var" }
+    },
+    "targets": { "type": "array", "minItems": 1, "maxItems": 64, "items": {"$ref": "#/$defs/target"} },
+    "refuse": { "type": "array", "maxItems": 64, "items": {"$ref": "#/$defs/refuse"} },
+    "permalink": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/kind" },
+      "additionalProperties": { "type": "string", "pattern": "^https://[a-z0-9.-]+/[A-Za-z0-9._~@:+/?=&{}-]*$" }
+    }
+  },
+  "$defs": {
+    "identifier": { "type": "string", "maxLength": 32, "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "label": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "host": {
+      "type": "string",
+      "maxLength": 253,
+      "pattern": "^([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]([a-z0-9-]*[a-z0-9])?$"
+    },
+    "hosts": { "type": "array", "minItems": 1, "maxItems": 64, "uniqueItems": true, "items": {"$ref": "#/$defs/host"} },
+    "kind": {
+      "description": "Closed list: kinds/kinds.json.",
+      "enum": ["post", "profile", "message", "video", "channel"]
+    },
+    "reason": {
+      "description": "Closed list: kinds/reasons.json.",
+      "enum": ["short_link", "no_author", "needs_lookup", "not_an_item"]
+    },
+    "codec": { "enum": ["u64", "base36-u64", "base64url8", "tid-u64"] },
+    "claim": { "enum": ["profile", "post"] },
+    "bound": { "enum": ["scoped", "site_refuses"] },
+    "chars": { "type": "string", "pattern": "^[A-Za-z0-9._~@:+-]+$" },
+    "segment": { "type": "string", "pattern": "^[A-Za-z0-9._~@:+{}-]+$" },
+    "path": { "type": "array", "minItems": 1, "maxItems": 16, "items": {"$ref": "#/$defs/segment"} },
+    "var": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["chars", "min", "max", "case"],
+      "properties": {
+        "chars": { "$ref": "#/$defs/chars" },
+        "min": { "type": "integer", "minimum": 1, "maximum": 64 },
+        "max": { "type": "integer", "minimum": 1, "maximum": 64 },
+        "case": { "enum": ["lower", "exact"] },
+        "prefix": { "$ref": "#/$defs/chars" },
+        "not": { "type": "array", "minItems": 1, "maxItems": 256, "items": {"type": "string", "pattern": "^[a-z0-9._~@:+-]+$"} },
+        "codec": { "$ref": "#/$defs/codec" }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "path", "profile", "claimed"],
+      "properties": {
+        "kind": { "$ref": "#/$defs/kind" },
+        "host": { "$ref": "#/$defs/hosts" },
+        "path": { "$ref": "#/$defs/path" },
+        "query": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 8,
+          "propertyNames": { "pattern": "^[A-Za-z0-9._-]{1,32}$" },
+          "additionalProperties": { "$ref": "#/$defs/segment" }
+        },
+        "more": { "const": true },
+        "page_id": { "$ref": "#/$defs/page_id" },
+        "profile": { "$ref": "#/$defs/text" },
+        "post": { "type": "string", "pattern": "^\\{[a-z][a-z0-9_]{0,31}\\}$" },
+        "claimed": {
+          "description": "The parts of the target the address only states and the site does not enforce.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/claim" }
+        },
+        "bound": { "$ref": "#/$defs/bound" }
+      }
+    },
+    "page_id": {
+      "description": "An id that only the page has: which attribute holds it, and what ties the element to the link.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["attr", "decode", "is", "checks"],
+      "properties": {
+        "attr": { "$ref": "#/$defs/attr" },
+        "decode": { "$ref": "#/$defs/decode" },
+        "field": { "$ref": "#/$defs/field" },
+        "is": { "$ref": "#/$defs/text" },
+        "checks": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["attr", "is"],
+                "properties": { "attr": {"$ref": "#/$defs/attr"}, "is": {"$ref": "#/$defs/text"} }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["field", "is"],
+                "properties": { "field": {"$ref": "#/$defs/field"}, "is": {"$ref": "#/$defs/text"} }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "attr": { "type": "string", "maxLength": 64, "pattern": "^data(-[a-z0-9]+)+$" },
+    "decode": { "enum": ["text", "base64url-json"] },
+    "field": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,32}$" },
+    "text": { "type": "string", "pattern": "^[A-Za-z0-9._~@:+/{}-]+$" },
+    "refuse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "reason"],
+      "properties": {
+        "host": { "$ref": "#/$defs/hosts" },
+        "path": { "$ref": "#/$defs/path" },
+        "query": {
+          "description": "Only when one of these parameters is there, whatever its value.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[A-Za-z0-9._-]{1,32}$" }
+        },
+        "more": { "const": true },
+        "reason": { "$ref": "#/$defs/reason" }
+      }
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "spec": 1,
+  "id": "telegram",
+  "name": "Telegram",
+  "status": "active",
+  "rank": { "name": "telegram", "byte": 3, "named_from": "12.4.13", "layout": "plain" },
+  "hosts": ["t.me"],
+  "vars": {
+    "chat": { "chars": "0-9", "min": 10, "max": 10, "case": "exact", "codec": "u64" },
+    "message": { "chars": "0-9", "min": 1, "max": 20, "case": "exact", "codec": "u64" },
+    "name": { "chars": "A-Za-z0-9_", "min": 4, "max": 32, "case": "lower" }
+  },
+  "targets": [
+    { "kind": "message", "path": ["c", "{chat}", "{message}"], "profile": "-100{chat}", "post": "{message}", "claimed": [], "bound": "scoped" },
+    {
+      "kind": "message", "path": ["{name}", "{message}"],
+      "page_id": {
+        "attr": "data-view", "decode": "base64url-json", "field": "c", "is": "-{chat}",
+        "checks": [
+          { "attr": "data-post", "is": "{name}/{message}" },
+          { "field": "p", "is": "{message}" }
+        ]
+      },
+      "profile": "-100{chat}", "post": "{message}", "claimed": [], "bound": "scoped"
+    },
+    {
+      "kind": "message", "path": ["s", "{name}", "{message}"],
+      "page_id": {
+        "attr": "data-view", "decode": "base64url-json", "field": "c", "is": "-{chat}",
+        "checks": [
+          { "attr": "data-post", "is": "{name}/{message}" },
+          { "field": "p", "is": "{message}" }
+        ]
+      },
+      "profile": "-100{chat}", "post": "{message}", "claimed": [], "bound": "scoped"
+    }
+  ],
+  "refuse": [
+    { "path": ["joinchat"], "more": true, "reason": "not_an_item" },
+    { "path": ["share"], "more": true, "reason": "not_an_item" },
+    { "path": ["addstickers"], "more": true, "reason": "not_an_item" },
+    { "path": ["c", "{chat}", "{message}"], "query": ["comment"], "reason": "not_an_item" },
+    { "path": ["{name}", "{message}"], "query": ["comment"], "reason": "not_an_item" },
+    { "path": ["s", "{name}", "{message}"], "query": ["comment"], "reason": "not_an_item" },
+    { "path": ["s", "{name}"], "more": true, "reason": "needs_lookup" },
+    { "path": ["{name}"], "more": true, "reason": "needs_lookup" }
+  ],
+  "permalink": {
+    "message": "https://t.me/c/{chat}/{message}"
+  }
+}

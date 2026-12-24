@@ -1,0 +1,34 @@
+{
+  "spec": 1,
+  "id": "twitter",
+  "name": "X",
+  "status": "active",
+  "rank": { "name": "twitter", "byte": 1, "named_from": "12.4.13", "layout": "plain" },
+  "hosts": ["x.com", "www.x.com", "mobile.x.com", "twitter.com", "www.twitter.com", "mobile.twitter.com"],
+  "vars": {
+    "handle": {
+      "chars": "A-Za-z0-9_", "min": 1, "max": 15, "case": "lower",
+      "not": [
+        "404", "about", "account", "adspolicy", "api_rules", "apirules", "applications", "apps", "blog", "bookmarks",
+        "communities", "compose", "direct_messages", "download", "downloads", "explore", "faq", "favorites",
+        "followers", "following", "goodies", "hashtag", "help", "home", "i", "intent", "jobs", "lists", "login", "logo",
+        "logout", "mentions", "messages", "newtwitter", "notifications", "oauth", "personalization", "places",
+        "premium", "privacy", "pw_rst", "rules", "search", "session", "sessions", "settings", "share", "signup",
+        "subscription", "terms", "tos", "transparency", "tvlogin", "tweetbutton", "webview", "welcome", "who_to_follow"
+      ]
+    },
+    "post": { "chars": "0-9", "min": 1, "max": 20, "case": "exact", "codec": "u64" }
+  },
+  "targets": [
+    { "kind": "post", "path": ["{handle}", "status", "{post}"], "more": true, "profile": "{handle}", "post": "{post}", "claimed": ["profile"] },
+    { "kind": "profile", "path": ["{handle}"], "profile": "{handle}", "claimed": [] }
+  ],
+  "refuse": [
+    { "path": ["i", "status", "{post}"], "more": true, "reason": "no_author" },
+    { "path": ["i", "web", "status", "{post}"], "more": true, "reason": "no_author" }
+  ],
+  "permalink": {
+    "post": "https://x.com/{handle}/status/{post}",
+    "profile": "https://x.com/{handle}"
+  }
+}

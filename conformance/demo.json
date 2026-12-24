@@ -1,0 +1,39 @@
+{
+  "spec": 1,
+  "id": "demo",
+  "name": "Demo",
+  "status": "active",
+  "rank": { "name": "demo", "byte": 240, "named_from": null, "layout": "plain" },
+  "hosts": ["demo.example", "www.demo.example", "go.demo.example"],
+  "vars": {
+    "user": { "chars": "A-Za-z0-9_", "min": 2, "max": 10, "case": "lower", "not": ["login"] },
+    "group": { "chars": "a-z", "min": 1, "max": 8, "case": "exact" },
+    "number": { "chars": "0-9", "min": 1, "max": 20, "case": "exact", "codec": "u64" },
+    "code": { "chars": "A-Za-z0-9", "min": 4, "max": 8, "case": "exact" },
+    "room": { "chars": "0-9", "min": 10, "max": 10, "case": "exact", "codec": "u64" }
+  },
+  "targets": [
+    { "kind": "post", "path": ["@{user}", "{number}"], "more": true, "profile": "{user}", "post": "{number}", "claimed": ["profile"] },
+    { "kind": "post", "path": ["view"], "query": { "u": "{user}", "n": "{number}" }, "profile": "{user}", "post": "{number}", "claimed": [], "bound": "site_refuses" },
+    { "kind": "profile", "path": ["@{user}"], "profile": "{user}", "claimed": [] },
+    { "kind": "channel", "path": ["g", "{group}:{user}"], "profile": "g:{group}/{user}", "claimed": [], "bound": "scoped" },
+    { "kind": "message", "path": ["r", "{room}", "{number}"], "profile": "-100{room}", "post": "{number}", "claimed": [], "bound": "scoped" },
+    {
+      "kind": "message", "path": ["n", "{user}", "{number}"],
+      "page_id": {
+        "attr": "data-view", "decode": "base64url-json", "field": "c", "is": "-{room}",
+        "checks": [{ "attr": "data-post", "is": "{user}/{number}" }, { "field": "p", "is": "{number}" }]
+      },
+      "profile": "-100{room}", "post": "{number}", "claimed": [], "bound": "scoped"
+    }
+  ],
+  "refuse": [
+    { "host": ["go.demo.example"], "path": ["{code}"], "reason": "short_link" }
+  ],
+  "permalink": {
+    "post": "https://demo.example/@{user}/{number}",
+    "profile": "https://demo.example/@{user}",
+    "channel": "https://demo.example/g/{group}:{user}",
+    "message": "https://demo.example/r/{room}/{number}"
+  }
+}

@@ -1,0 +1,56 @@
+name: CI
+
+# GitHub-hosted runners only: this repository takes pull requests from forks.
+# No secret is used; the token can only read the repository.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# A newer push to a pull request stops the run of the older one; each commit of
+# main is checked to the end.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  typescript:
+    name: types, tests, networks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # the checks compare with an earlier commit
+
+      - name: Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      - name: Install (lockfile, no install scripts)
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Types
+        run: npm run typecheck
+
+      # A pull request is compared with its base, a push with what main was before.
+      - name: Networks and register, compared with the commit before
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }} # zeros when there is nothing before
+        run: npm run networks -- --base "$BASE"
+
+      - name: Tests
+        run: npm test
+
+      # What a contributor does (CONTRIBUTING.md): the checks must pass with any
+      # set of networks.
+      - name: The same with one more network
+        run: npm run try-guide

@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/LotusDevOrg/lotus-networks/spec/register.schema.json",
+  "title": "Register of RANK numbers, spec 1",
+  "description": "The shape of register.json, from which REGISTER.md is written.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["spec", "ranges", "networks"],
+  "properties": {
+    "spec": { "const": 1 },
+    "ranges": {
+      "description": "What the numbers are for: assigned before this register, assigned in order, or tests only.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["from", "to", "use"],
+        "properties": {
+          "from": { "$ref": "#/$defs/number" },
+          "to": { "$ref": "#/$defs/number" },
+          "use": { "enum": ["assigned", "in_order", "tests"] }
+        }
+      }
+    },
+    "networks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "number", "name", "state", "about", "definition", "hosts"],
+        "properties": {
+          "id": { "$ref": "#/$defs/identifier" },
+          "number": {
+            "description": "The number in a vote; null until one is assigned.",
+            "anyOf": [{ "$ref": "#/$defs/number" }, { "type": "null" }]
+          },
+          "name": { "description": "The name in RANK.", "$ref": "#/$defs/identifier" },
+          "state": { "enum": ["proposed", "reserved", "active", "frozen"] },
+          "about": { "type": "string", "minLength": 1, "pattern": "^[^|\\n]+$" },
+          "same_as": { "description": "This is a second number of the same network.", "$ref": "#/$defs/number" },
+          "definition": { "description": "Whether networks/<id>/ exists here.", "type": "boolean" },
+          "hosts": { "description": "Copied from the definition.", "type": "array", "items": { "type": "string" } }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "number": { "type": "integer", "minimum": 0, "maximum": 255 },
+    "identifier": { "type": "string", "maxLength": 32, "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" }
+  }
+}

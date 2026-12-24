@@ -1,0 +1,62 @@
+name: New network
+description: Propose a social network whose links can be voted on (one per issue).
+title: "New network: <name>"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        One network per issue. Read [CONTRIBUTING.md](../blob/main/CONTRIBUTING.md) first, and [spec/TARGETS.md](../blob/main/spec/TARGETS.md) for what an id must be.
+  - type: input
+    id: network
+    attributes:
+      label: Network
+      description: Its name and the address of its site.
+      placeholder: "Example, https://example.com"
+    validations:
+      required: true
+  - type: textarea
+    id: items
+    attributes:
+      label: What a vote can be on, with addresses
+      description: For each kind of item (post, video, channel, profile, message), an address of the desktop site, one of the mobile site, and what the Share button gives.
+      placeholder: |
+        Post: https://example.com/@alice/123456
+        Share button on Android: https://example.com/@alice/123456?ref=share
+    validations:
+      required: true
+  - type: textarea
+    id: ids
+    attributes:
+      label: The ids
+      description: For each kind, which part of the address is the id, how it looks (digits, letters, length), whether upper and lower case differ, and whether it can ever change or pass to someone else.
+    validations:
+      required: true
+  - type: dropdown
+    id: claimed
+    attributes:
+      label: Does the site check that the name in the link owns the item?
+      description: Take a real link with a name and an item id, replace the name by another real name, and open it.
+      options:
+        - "No: the same item opens, or the site corrects the name"
+        - "Yes: the site answers an error"
+        - "The number is another item under the other name"
+        - "The address holds no name, or no item id"
+        - "Not sure"
+    validations:
+      required: true
+  - type: textarea
+    id: hosts
+    attributes:
+      label: Hosts and short links
+      description: Every host name the network uses for these addresses, and the short links it hands out.
+    validations:
+      required: true
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Rules
+      options:
+        - label: The addresses are public.
+          required: true
+        - label: The examples hold no private information.
+          required: true

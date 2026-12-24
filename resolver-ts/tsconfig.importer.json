@@ -1,0 +1,10 @@
+{
+  // The resolver among the types of a browser: a program that imports it needs no change of its sources.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable", "WebWorker"],
+    "skipLibCheck": true
+  }
+}

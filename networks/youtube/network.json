@@ -1,0 +1,30 @@
+{
+  "spec": 1,
+  "id": "youtube",
+  "name": "YouTube",
+  "status": "proposed",
+  "rank": { "name": "youtube", "byte": 10, "named_from": null, "layout": "plain" },
+  "hosts": ["www.youtube.com", "youtube.com", "m.youtube.com", "youtu.be"],
+  "vars": {
+    "video": { "chars": "A-Za-z0-9_-", "min": 11, "max": 11, "case": "exact", "codec": "base64url8" },
+    "channel": { "chars": "A-Za-z0-9_-", "min": 24, "max": 24, "case": "exact", "prefix": "UC" },
+    "name": { "chars": "A-Za-z0-9._-", "min": 3, "max": 30, "case": "exact" }
+  },
+  "targets": [
+    { "kind": "video", "host": ["www.youtube.com", "youtube.com", "m.youtube.com"], "path": ["watch"], "query": { "v": "{video}" }, "profile": "v:{video}", "claimed": [] },
+    { "kind": "video", "host": ["youtu.be"], "path": ["{video}"], "profile": "v:{video}", "claimed": [] },
+    { "kind": "video", "host": ["www.youtube.com", "youtube.com", "m.youtube.com"], "path": ["shorts", "{video}"], "profile": "v:{video}", "claimed": [] },
+    { "kind": "channel", "host": ["www.youtube.com", "youtube.com", "m.youtube.com"], "path": ["channel", "{channel}"], "profile": "{channel}", "claimed": [] }
+  ],
+  "refuse": [
+    { "path": ["@{name}"], "more": true, "reason": "needs_lookup" },
+    { "path": ["watch"], "query": ["lc"], "reason": "not_an_item" },
+    { "path": ["shorts", "{video}"], "query": ["lc"], "reason": "not_an_item" },
+    { "host": ["youtu.be"], "path": ["{video}"], "query": ["lc"], "reason": "not_an_item" },
+    { "path": ["playlist"], "reason": "not_an_item" }
+  ],
+  "permalink": {
+    "video": "https://www.youtube.com/watch?v={video}",
+    "channel": "https://www.youtube.com/channel/{channel}"
+  }
+}

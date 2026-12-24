@@ -1,0 +1,6 @@
+{
+  // The resolver alone: no DOM, no Node, no I/O to reach.
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "types": [] },
+  "include": ["src/**/*.ts"]
+}

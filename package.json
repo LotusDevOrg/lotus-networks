@@ -1,0 +1,28 @@
+{
+  "name": "lotus-networks",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The social networks Lotus RANK supports, as data: one definition and its test cases per network, and the resolver that turns a link into a vote target.",
+  "license": "MIT",
+  "engines": { "node": ">=22.18" },
+  "exports": {
+    ".": "./resolver-ts/src/index.ts",
+    "./networks/*": "./networks/*",
+    "./register.json": "./register.json"
+  },
+  "scripts": {
+    "typecheck": "tsc -p resolver-ts && tsc -p resolver-ts/tsconfig.importer.json && tsc -p .",
+    "test": "node tools/test.ts",
+    "networks": "node tools/check.ts",
+    "register": "node tools/register.ts",
+    "new-network": "node tools/new-network.ts",
+    "try-guide": "node tools/try-guide.ts",
+    "check": "npm run typecheck && npm run networks && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "ajv": "8.20.0",
+    "typescript": "5.9.3"
+  }
+}

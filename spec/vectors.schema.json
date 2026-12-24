@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/LotusDevOrg/lotus-networks/spec/vectors.schema.json",
+  "title": "Test cases of a network, spec 1",
+  "description": "The shape of networks/<id>/vectors.json. What each group is for: DEFINITION.md, \"Test cases\".",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["spec", "network", "target", "same", "none", "forgery", "short_link"],
+  "properties": {
+    "spec": { "const": 1 },
+    "network": { "type": "string" },
+    "target": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["address", "kind", "profile", "claimed", "permalink"],
+        "properties": {
+          "address": { "$ref": "#/$defs/address" },
+          "kind": { "$ref": "#/$defs/kind" },
+          "profile": { "type": "string", "minLength": 1 },
+          "post": { "$ref": "#/$defs/post" },
+          "claimed": { "$ref": "#/$defs/claimed" },
+          "permalink": { "$ref": "#/$defs/address" },
+          "why": { "$ref": "#/$defs/why" }
+        }
+      }
+    },
+    "same": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["address", "claimed", "variants"],
+        "properties": {
+          "address": { "$ref": "#/$defs/address" },
+          "claimed": { "$ref": "#/$defs/claimed" },
+          "variants": { "type": "array", "minItems": 1, "items": {"$ref": "#/$defs/address"} },
+          "why": { "$ref": "#/$defs/why" }
+        }
+      }
+    },
+    "none": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["address"],
+        "properties": {
+          "address": { "$ref": "#/$defs/address" },
+          "reason": { "enum": ["short_link", "no_author", "needs_lookup", "not_an_item"] },
+          "why": { "$ref": "#/$defs/why" }
+        }
+      }
+    },
+    "forgery": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "description": "an address that deceives: it has a slash or a back-slash", "type": "string", "pattern": "[/\\\\]" }
+    },
+    "short_link": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "description": "an address that starts with https://", "type": "string", "pattern": "^https://" }
+    },
+    "page_id": {
+      "description": "Addresses that need an element of the page, with the attributes of the element.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["address", "page", "target"],
+        "properties": {
+          "address": { "$ref": "#/$defs/address" },
+          "page": { "$ref": "#/$defs/page" },
+          "target": {
+            "anyOf": [
+              { "type": "null" },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["kind", "profile", "claimed", "permalink"],
+                "properties": {
+                  "kind": { "$ref": "#/$defs/kind" },
+                  "profile": { "type": "string", "minLength": 1 },
+                  "post": { "$ref": "#/$defs/post" },
+                  "claimed": { "$ref": "#/$defs/claimed" },
+                  "permalink": { "$ref": "#/$defs/address" }
+                }
+              }
+            ]
+          },
+          "why": { "$ref": "#/$defs/why" }
+        }
+      }
+    },
+    "not_the_same": { "type": "array", "minItems": 1, "items": {"$ref": "#/$defs/pair"} },
+    "claimed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pairs", "entries"],
+      "properties": {
+        "pairs": { "type": "array", "minItems": 1, "items": {"$ref": "#/$defs/pair"} },
+        "entries": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["entry", "address", "claimed"],
+            "properties": {
+              "entry": { "description": "The place of the entry in targets, from 0.", "type": "integer", "minimum": 0 },
+              "address": { "$ref": "#/$defs/address" },
+              "claimed": { "$ref": "#/$defs/claimed" }
+            }
+          }
+        }
+      }
+    },
+    "chain": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["address", "direction", "script"],
+        "properties": {
+          "address": { "$ref": "#/$defs/address" },
+          "direction": { "$ref": "#/$defs/direction" },
+          "script": { "$ref": "#/$defs/script" },
+          "why": { "$ref": "#/$defs/why" }
+        }
+      }
+    },
+    "old": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["script", "direction", "kind", "profile"],
+        "properties": {
+          "script": { "$ref": "#/$defs/script" },
+          "direction": { "$ref": "#/$defs/direction" },
+          "kind": { "anyOf": [{"$ref": "#/$defs/kind"}, {"type": "null"}] },
+          "profile": { "type": "string", "minLength": 1 },
+          "post": { "$ref": "#/$defs/post" },
+          "why": { "$ref": "#/$defs/why" }
+        }
+      }
+    },
+    "breaking": {
+      "description": "Cases whose answer was changed on purpose, with the reason.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["group", "case", "why"],
+        "properties": {
+          "group": { "enum": ["target", "same", "none", "forgery", "short_link", "page_id", "not_the_same", "claimed", "chain", "old"] },
+          "case": { "description": "The address or the script of the case.", "type": "string", "minLength": 1 },
+          "page": { "$ref": "#/$defs/page" },
+          "why": { "$ref": "#/$defs/why" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "address": { "type": "string", "minLength": 1 },
+    "page": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["attributes"],
+      "properties": {
+        "address": { "description": "The address of the page the element is on.", "type": "string" },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              { "type": "string" },
+              {
+                "description": "The text behind base64url, so that a case can be read.",
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["base64url"],
+                "properties": { "base64url": {"type": "string"} }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "pair": { "type": "array", "minItems": 2, "maxItems": 2, "items": {"$ref": "#/$defs/address"} },
+    "why": { "type": "string", "minLength": 1 },
+    "kind": { "enum": ["post", "profile", "message", "video", "channel"] },
+    "post": { "description": "the number the vote carries, in decimal, whatever the codec", "type": "string", "pattern": "^[1-9][0-9]{0,19}$" },
+    "claimed": { "type": "array", "uniqueItems": true, "items": {"enum": ["profile", "post"]} },
+    "direction": { "enum": ["for", "against"] },
+    "script": { "type": "string", "pattern": "^([0-9a-f]{2})+$" }
+  }
+}

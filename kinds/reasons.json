@@ -1,0 +1,16 @@
+{
+  "spec": 1,
+  "reasons": {
+    "short_link": "A short link: where it leads can only be known by following it, and a link is never followed.",
+    "no_author": "The address names an item without its author, and the target needs the author.",
+    "needs_lookup": "The address holds a name that can change hands, not the permanent id.",
+    "not_an_item": "A page of the network that is not one item: a list, a search, a sign-in page."
+  },
+  "answers": {
+    "no_match": "An address of a known network that is not an item anyone can vote on.",
+    "not_a_network": "An address of a site that no definition describes.",
+    "bad_address": "Not an https address, or one that is cut, or written in a way that could deceive.",
+    "several_targets": "A text with several links that do not all give one target, or whose link can be read in two ways.",
+    "no_link": "A text without a link, or one beyond the limits."
+  }
+}

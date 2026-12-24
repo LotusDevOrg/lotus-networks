@@ -1,0 +1,10 @@
+{
+  "spec": 1,
+  "kinds": {
+    "post": "One post of an account.",
+    "profile": "An account: a person, a page, an organisation.",
+    "message": "One message of a channel or a group.",
+    "video": "One video.",
+    "channel": "A channel that publishes videos or messages."
+  }
+}

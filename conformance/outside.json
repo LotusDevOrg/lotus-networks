@@ -1,0 +1,31 @@
+{
+  "about": "A definition that comes from outside this repository, for example with a module. What it says about its site was tried by nobody here. The resolver gives the same target for every definition, with the same \"claimed\"; the answer to \"is the author checked?\" is another one. Each \"bound\" is put in targets.0 and targets.3 of demo.json, with \"claimed\": []. A case with \"add\" adds that entry to targets, and its address to permalink. \"page_author\" is the address in the author link of the item on the page, when an app read one: it can contradict the address, and never confirms it.",
+  "bound": ["site_refuses", "scoped"],
+  "add": {
+    "no_post": {
+      "target": { "kind": "video", "path": ["v", "{code}"], "profile": "v:{code}", "claimed": [] },
+      "permalink": "https://demo.example/v/{code}"
+    },
+    "in_a_group": {
+      "target": { "kind": "video", "path": ["g", "{group}:{user}", "{number}"], "profile": "g:{group}/{user}", "post": "{number}", "claimed": [], "bound": "scoped" },
+      "permalink": "https://demo.example/g/{group}:{user}/{number}"
+    }
+  },
+  "cases": [
+    { "outside": false, "address": "https://demo.example/@alice/42", "claimed": [], "author": "nothing_to_check" },
+    { "outside": true, "address": "https://demo.example/@alice/42", "claimed": [], "author": "as_written" },
+    { "outside": true, "address": "https://demo.example/@alice/42", "claimed": [], "page_author": "https://demo.example/@alice", "author": "as_written", "why": "whoever wrote the definition also chose which link is the author's" },
+    { "outside": true, "address": "https://demo.example/@alice/42", "claimed": [], "page_author": "https://demo.example/@bob", "author": "another_author" },
+    { "outside": true, "address": "https://demo.example/@alice", "claimed": [], "author": "nothing_to_check" },
+    { "outside": false, "address": "https://demo.example/g/garden:alice", "claimed": [], "author": "nothing_to_check" },
+    { "outside": true, "address": "https://demo.example/g/garden:alice", "claimed": [], "author": "as_written" },
+    { "outside": true, "address": "https://demo.example/g/garden:alice", "claimed": [], "page_author": "https://demo.example/g/garden:alice", "author": "as_written" },
+    { "outside": true, "address": "https://demo.example/g/garden:alice", "claimed": [], "page_author": "https://demo.example/g/pond:alice", "author": "another_author" },
+    { "outside": false, "add": "no_post", "address": "https://demo.example/v/AbC123", "claimed": [], "author": "nothing_to_check" },
+    { "outside": true, "add": "no_post", "address": "https://demo.example/v/AbC123", "claimed": [], "author": "as_written", "why": "an item with one part names no author, and says nothing of one" },
+    { "outside": false, "add": "in_a_group", "address": "https://demo.example/g/garden:alice/42", "claimed": [], "author": "nothing_to_check" },
+    { "outside": true, "add": "in_a_group", "address": "https://demo.example/g/garden:alice/42", "claimed": [], "author": "as_written" },
+    { "outside": true, "add": "in_a_group", "address": "https://demo.example/g/garden:alice/42", "claimed": [], "page_author": "https://demo.example/g/garden:alice", "author": "as_written" },
+    { "outside": true, "add": "in_a_group", "address": "https://demo.example/g/garden:alice/42", "claimed": [], "page_author": "https://demo.example/g/pond:alice", "author": "another_author" }
+  ]
+}

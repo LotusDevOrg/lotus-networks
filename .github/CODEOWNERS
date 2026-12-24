@@ -1,0 +1,9 @@
+# Who must review what. To switch it on, name the team of maintainers on a
+# line such as the ones below and require reviews from code owners.
+#
+#   *                <team of maintainers>
+#   /register.json   <team of maintainers>
+#   /spec/           <team of maintainers>
+#   /resolver-ts/    <team of maintainers>
+#   /tools/          <team of maintainers>
+#   /.github/        <team of maintainers>
