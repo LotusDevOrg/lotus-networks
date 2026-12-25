@@ -50,6 +50,10 @@ test('no host of a network has a key, nor its site, whatever its state and where
     assert.equal(entityKey(definitions, 'https://m.demo.example/'), null);
 });
 
+test('definitions that loadDefinitions did not make are an error, also with a bad address', () => {
+    for (const made of [{ networks: [] }, { networks: defs.networks }, { ...defs }]) for (const address of ['https://t.me/example_channel/4242', 'https://example.com/', '']) assert.throws(() => entityKey(made, address), TypeError);
+});
+
 test('the id of a key', () => {
     for (const { key, id } of cases.id) {
         assert.equal(checkKey(key), null, key);

@@ -4,7 +4,7 @@
  * networks/: these rules are the same for every site.
  */
 import { readLink, readLocation } from './address.ts';
-import type { Definitions } from './definitions.ts';
+import { tables, type Definitions } from './definitions.ts';
 import type { Target } from './resolve.ts';
 
 export type KeyProblem = 'too_long' | 'scheme' | 'syntax' | 'check_digit';
@@ -128,9 +128,10 @@ const siteOf = (host: string): string => (/^www\.[^.]+\../.test(host) ? host.sli
  * has a host of a network or one under it: https://m.x.com/... may show a
  * post, and a vote on the site is not a vote on the post.
  */
-export function entityKey({ networks }: Definitions, address: string): EntityKey | null {
+export function entityKey(definitions: Definitions, address: string): EntityKey | null {
+    const { byHost } = tables(definitions);
     const link = readLink(address);
-    if (link === null || networks.some((n) => n.hosts.some((h) => `.${link.host}`.endsWith(`.${siteOf(h)}`)))) return null;
+    if (link === null || [...byHost.keys()].some((h) => `.${link.host}`.endsWith(`.${siteOf(h)}`))) return null;
     if (WIKIDATA.has(link.host)) {
         const at = readLocation(link.rest);
         if (at === null || [...at.query.keys()].some((name) => name !== 'uselang')) return null;
