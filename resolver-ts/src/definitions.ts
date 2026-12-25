@@ -164,7 +164,7 @@ function oneOf<T extends string>(value: unknown, at: string, allowed: readonly T
 
 function integer(value: unknown, at: string, min: number, max: number): number {
     if (typeof value !== 'number' || !Number.isInteger(value) || value < min || value > max) fail(at, `must be a whole number from ${min} to ${max}`);
-    return value;
+    return value + 0; // JSON can hold -0, which is not quite 0
 }
 
 function madeOf(text: string, chars: ReadonlySet<string>): boolean {
@@ -252,8 +252,9 @@ function part(name: string, value: unknown, at: string): Part {
     if (!Object.hasOwn(o, 'not')) return base;
     const not = list(o['not'], `${at}.not`, MAX.not).map((w, i) => {
         const word = string(w, `${at}.not.${i}`);
-        // A word that can never be met would be a hole nobody sees.
-        if (word !== lowerAscii(word) || (readPart(base, word) ?? readPart(base, word.toUpperCase())) === null) fail(`${at}.not.${i}`, 'must be in lower case and a value the part could have');
+        // A word that can never be met would be a hole nobody sees. Capitals of a to z only: that of "ſ" is "S".
+        const capitals = word.replace(/[a-z]/g, (c) => c.toUpperCase());
+        if (word !== lowerAscii(word) || (readPart(base, word) ?? readPart(base, capitals)) === null) fail(`${at}.not.${i}`, 'must be in lower case and a value the part could have');
         return word;
     });
     return { ...base, not: new Set(not) };

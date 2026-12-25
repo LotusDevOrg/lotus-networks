@@ -185,3 +185,9 @@ test('the closed lists are those of kinds/ and of the schema', () => {
     assert.deepEqual([...CLAIMED].sort(), [...defs.claim.enum].sort());
     assert.deepEqual([...BOUND].sort(), [...defs.bound.enum].sort());
 });
+
+test('-0 is the number 0', () => {
+    const { definitions, errors } = loadDefinitions([JSON.stringify(demo()).replace('"byte":240', '"byte":-0')]);
+    assert.deepEqual(errors, []);
+    assert.equal(definitions.networks[0]?.number, 0);
+});
