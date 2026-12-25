@@ -58,6 +58,11 @@ impl<'a> Location<'a> {
         self.query.iter().any(|(n, _)| *n == name)
     }
 
+    /// No parameter has another name than this one.
+    pub fn only(&self, name: &str) -> bool {
+        self.query.iter().all(|(n, _)| *n == name)
+    }
+
     /// The value of a parameter that is there exactly once.
     pub fn once(&self, name: &str) -> Option<&'a str> {
         let mut values = self.query.iter().filter(|(n, _)| *n == name).map(|(_, v)| *v);

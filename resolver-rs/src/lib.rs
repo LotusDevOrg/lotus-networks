@@ -19,6 +19,7 @@
 mod address;
 mod codecs;
 mod definitions;
+mod entity;
 mod fields;
 mod json;
 mod resolve;
@@ -27,6 +28,7 @@ mod text;
 mod vote;
 
 pub use definitions::{same_site, Claimed, DefinitionError, Definitions, Name, NetworkInfo, Status};
+pub use entity::{check_key, entity_id, entity_target, EntityKey, EntityScheme, KeyProblem};
 pub use resolve::{NoTarget, Page, Target};
 pub use text::NoTextTarget;
 pub use vote::{read_vote, vote_script, Direction, Vote};

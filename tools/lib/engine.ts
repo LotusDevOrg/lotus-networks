@@ -1,5 +1,5 @@
 /** The questions the checks ask a resolver, the same for every language. */
-import { asWritten, fromHex, permalink, readVote, resolve, resolveText, targetOfVote, toHex, voteScript, loadDefinitions, type Direction, type NetworkInfo, type Page, type Resolution, type Target, type TextResolution, type Vote } from '../../resolver-ts/src/index.ts';
+import { asWritten, checkKey, entityKey, entityTarget, fromHex, permalink, readVote, resolve, resolveText, targetOfVote, toHex, voteScript, loadDefinitions, type Direction, type EntityKey, type EntityTarget, type NetworkInfo, type Page, type Resolution, type Target, type TextResolution, type Vote } from '../../resolver-ts/src/index.ts';
 
 export type Item = Pick<Target, 'network' | 'kind' | 'profile' | 'post'>;
 export type Question =
@@ -9,8 +9,10 @@ export type Question =
     | { ask: 'asWritten'; target: Target }
     | { ask: 'voteScript'; target: Pick<Target, 'number' | 'profile' | 'post'>; direction: Direction }
     | { ask: 'readVote'; script: string }
-    | { ask: 'targetOfVote'; vote: Pick<Vote, 'number' | 'profile' | 'post'> };
-export type Answer = Resolution | TextResolution | Target | Vote | string | boolean | null;
+    | { ask: 'targetOfVote'; vote: Pick<Vote, 'number' | 'profile' | 'post'> }
+    | { ask: 'entityKey'; text: string }
+    | { ask: 'checkKey' | 'entityTarget'; key: string };
+export type Answer = Resolution | TextResolution | Target | EntityTarget | EntityKey | Vote | string | boolean | null;
 
 /** A resolver: loads the definitions once and answers every question in order. */
 export interface Engine {
@@ -40,6 +42,9 @@ export const typescript: Engine = {
                 case 'voteScript': { const s = voteScript(q.target, q.direction); return s && toHex(s); }
                 case 'readVote': { const s = fromHex(q.script); return s && readVote(s); }
                 case 'targetOfVote': return targetOfVote(definitions, q.vote);
+                case 'entityKey': return entityKey(definitions, q.text);
+                case 'checkKey': return checkKey(q.key);
+                case 'entityTarget': return entityTarget(q.key);
             }
         };
         return { refused: refusals(errors), networks: definitions.networks, answers: questions.map(one) };

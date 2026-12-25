@@ -24,7 +24,7 @@ const item = ({ network, kind, profile, post }: Target): Item => ({ network, kin
 
 /** A target from the chain, whatever it claims. */
 const sameItem = (expected: Item | null) => (answer: Answer): string | null => {
-    const got = typeof answer === 'object' && answer !== null && 'network' in answer && 'kind' in answer ? item(answer) : null;
+    const got = typeof answer === 'object' && answer !== null && 'network' in answer && 'kind' in answer && answer.kind !== 'entity' ? item(answer) : null;
     return is(expected)(got as Answer);
 };
 

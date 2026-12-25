@@ -46,30 +46,32 @@ export function badDefinitions(): { why: string; at: string; definition: Json }[
     });
 }
 
-export interface GoodCase { readonly question: Extract<Question, { ask: 'resolve' | 'resolveText' | 'permalink' }>; readonly answer: string }
+export interface GoodCase { readonly question: Extract<Question, { ask: 'resolve' | 'resolveText' | 'permalink' | 'entityKey' }>; readonly answer: string }
 
 /**
  * Definitions that load (good-definitions.json), for the rules that demo.json
- * does not show, each with addresses, texts or targets (for their address) and
- * the answers. `page` is an element of the page that shows message 42 of
+ * does not show, each with addresses, texts, targets (for their address) or
+ * sites (for their key) and the answers. `page` is an element of the page that shows message 42 of
  * @alice, in the room 1001234567; `owner` is one more attribute of it.
  */
 export function goodDefinitions(): { why: string; definition: Json; cases: GoodCase[] }[] {
     const attributes = { 'data-post': 'alice/42', 'data-view': Buffer.from('{"c":-1001234567,"p":42}').toString('base64url') };
-    return (read('./good-definitions.json') as (Change & { cases: ({ answer: string } & ({ text: string } | { target: Item } | { address: string; page?: true; owner?: string }))[] })[]).map((change) => ({
+    return (read('./good-definitions.json') as (Change & { cases: ({ answer: string } & ({ text: string } | { target: Item } | { site: string } | { address: string; page?: true; owner?: string }))[] })[]).map((change) => ({
         why: change.why, definition: changed(change),
         cases: change.cases.map((c): GoodCase => {
             if ('text' in c) return { answer: c.answer, question: { ask: 'resolveText', text: c.text } };
             if ('target' in c) return { answer: c.answer, question: { ask: 'permalink', target: c.target } };
+            if ('site' in c) return { answer: c.answer, question: { ask: 'entityKey', text: c.site } };
             const page = { address: 'https://demo.example/n/alice', attributes: c.owner === undefined ? attributes : { ...attributes, 'data-owner': c.owner } };
             return { answer: c.answer, question: { ask: 'resolve', text: c.address, ...(c.page && { page }) } };
         }),
     }));
 }
 
-/** An answer in one line: an address; the kind, the profile and the post of a target and what it claims; or why there is none. */
+/** An answer in one line: an address; the key of a site, and whether the address is one page of it; the kind, the profile and the post of a target and what it claims; or why there is none. */
 export function inShort(a: Answer | undefined): string {
     if (typeof a !== 'object' || a === null) return a === null ? 'none' : String(a);
+    if ('key' in a && 'page' in a) return a.page ? `${a.key} page` : a.key;
     if (!('result' in a)) throw new Error(`no answer to an address or a text: ${JSON.stringify(a)}`);
     if (a.result === 'target') return [a.target.kind, a.target.profile, a.target.post ?? '-', ...a.target.claimed].join(' ');
     return a.result === 'refused' ? `refused ${a.reason}` : a.result;

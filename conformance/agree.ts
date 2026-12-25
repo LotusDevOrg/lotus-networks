@@ -1,9 +1,9 @@
 /**
  * npm run agree [-- --count <questions> --seed <number>]
  *   Asks the TypeScript and the Rust resolver the same questions and compares
- *   every answer: the cases of networks/ and of this folder, each limit, every
- *   character behind a link, and random questions and definitions from a seed.
- *   Needs cargo.
+ *   every answer: the cases of networks/, entities/ and this folder, each
+ *   limit, every character behind a link, and random questions and definitions
+ *   from a seed. Needs cargo.
  */
 import { readFileSync } from 'node:fs';
 import { isDeepStrictEqual, parseArgs } from 'node:util';
@@ -12,7 +12,7 @@ import { typescript, type Answer, type Question } from '../tools/lib/engine.ts';
 import { jsonOf, networkIds, readTree } from '../tools/lib/tree.ts';
 import type { Definition, Vectors } from '../tools/lib/vectors.ts';
 import { badDefinitions, goodDefinitions, inShort } from './definitions.ts';
-import { changedDefinition, doubledName, questions, random } from './random.ts';
+import { changedDefinition, doubledName, entityQuestions, questions, random, type EntityCases } from './random.ts';
 import { rust } from './rust.ts';
 
 const { values } = parseArgs({ options: { count: { type: 'string', default: '20000' }, seed: { type: 'string', default: '1' } } });
@@ -87,6 +87,10 @@ await compare('corpus.json', all, [...corpus.questions, ...corpus.addresses.flat
 const { texts } = read('./texts.json') as { texts: Record<string, [string, string][]> };
 await compare('texts.json', all, Object.values(texts).flat().map(([text]) => ({ ask: 'resolveText', text })));
 
+const entities = read('../entities/vectors.json') as EntityCases;
+const [entityAddresses, keys] = [[...entities.key, ...entities.none].map((c) => c.address).concat(entities.forgery), [...entities.id, ...entities.bad_key].map((c) => c.key)];
+await compare('entities/vectors.json', all, [...entityAddresses.map((text): Question => ({ ask: 'entityKey', text })), ...keys.flatMap((key): Question[] => [{ ask: 'checkKey', key }, { ask: 'entityTarget', key }])]);
+
 // Each limit gives a target, and one more gives none.
 const isTarget = (a: Answer | undefined): boolean => typeof a === 'object' && a !== null && 'result' in a && a.result === 'target';
 const onPage = (post: number, view: string): Question => ({ ask: 'resolve', text: `https://demo.example/n/alice/${post}`, page: { address: 'https://demo.example/n/alice', attributes: { 'data-post': `alice/${post}`, 'data-view': Buffer.from(view).toString('base64url') } } });
@@ -116,6 +120,7 @@ const answers = await compare('the demo links', all, links.map((text) => ({ ask:
 const targets = answers.flatMap((a) => (typeof a === 'object' && a !== null && 'target' in a ? [a.target] : []));
 for (const { why, definition, cases } of good) await compare(`seed ${seed}, ${why}`, [show(definition)], questions(from, Math.ceil(count / 50), networks, cases.flatMap(({ question: q }) => ('text' in q ? Array<string>(9).fill(q.text) : []))));
 for (let left = count; left > 0; left -= 50000) await compare(`seed ${seed}`, all, questions(from, Math.min(left, 50000), networks, links, targets), outside);
+for (let left = count; left > 0; left -= 50000) await compare(`seed ${seed}, entities`, all, entityQuestions(from, Math.min(left, 50000), entityAddresses, keys), outside);
 let loaded = 0;
 const definitions = Math.ceil(count / 100);
 // Each one alone: together, two that load would claim the same host.
@@ -130,7 +135,7 @@ for (let i = 0; i < doubled; i++) {
     const { source, message } = doubledName(from, from.below(3) === 0 ? networks[from.below(networks.length)]!.definition : demo);
     await compareRefusal(`seed ${seed}, a name twice`, source, message);
 }
-console.log(`random: ${count} questions, ${definitions} changed definitions (${loaded} of them load), ${doubled} with a name twice, seed ${seed}`);
+console.log(`random: ${count} questions on networks and as many on entities, ${definitions} changed definitions (${loaded} of them load), ${doubled} with a name twice, seed ${seed}`);
 console.log([...seen].sort().map(([k, n]) => `  ${k}: ${n}`).join('\n'));
 
 for (const p of problems.slice(0, 20)) console.error(`  ${p}`);

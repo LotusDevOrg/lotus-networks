@@ -5,5 +5,7 @@ export { asWritten, permalink, resolve, resolveText } from './resolve.ts';
 export type { Page, Resolution, Target, TextResolution } from './resolve.ts';
 export { fromHex, readVote, targetOfVote, toHex, voteScript } from './vote.ts';
 export type { Direction, Vote } from './vote.ts';
+export { checkKey, entityId, entityKey, entityTarget } from './entity.ts';
+export type { EntityKey, EntityScheme, EntityTarget, KeyProblem } from './entity.ts';
 export { CODECS } from './codecs.ts';
 export type { Codec } from './codecs.ts';

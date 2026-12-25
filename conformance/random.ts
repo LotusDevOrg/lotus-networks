@@ -160,3 +160,23 @@ export function doubledName({ below, pick }: Random, definition: object): { sour
     }
     return { source: text(definition), message: `${JSON.stringify(name)} stands twice in an object, at ${[...at, name].join('.')}` };
 }
+
+export interface EntityCases { key: { address: string }[]; none: { address: string }[]; forgery: string[]; id: { key: string }[]; bad_key: { key: string }[] }
+
+/** Questions about addresses of websites and of Wikidata, and about keys: right ones, small changes of them, and numbers with their check digit. */
+export function entityQuestions(from: Random, count: number, addresses: readonly string[], keys: readonly string[]): Question[] {
+    const { below, pick } = from;
+    const pieces = ['www.', 'wikidata.org', 'm.', 'x.com', 't.me', '.co.uk', 'demo.example', 'outside.example', '?', '#', '/', '/wiki/', '/entity/', 'Special:EntityPage/', 'Q243', 'Q0', '?uselang=fr', '&', '.', '..', '-', '--', '0', '1', '9', '0x1', 'a', 'Z', '\u00e9', '\u65e5', '\u{1f44d}', ':', ' ', 'coll:', 'dns:', 'wd:', '356000000', 'a'.repeat(63), 'a.'.repeat(60)];
+    const changed = (text: string): string => {
+        for (let n = below(3); n > 0; n--) {
+            const all = chars(text);
+            const at = below(all.length + 1);
+            text = all.slice(0, at).join('') + pick([...pieces, '', '']) + all.slice(at + below(3)).join('');
+        }
+        return text;
+    };
+    // One in ten has the right check digit, one in five the right sum of La Poste.
+    const digits = (n: number): string => Array.from({ length: n }, () => below(10)).join('');
+    const key = (): string => pick([() => changed(pick(keys)), () => `fr-siren:${digits(9)}`, () => `fr-siret:${digits(14)}`, () => `fr-siret:356000000${digits(5)}`, () => `wd:Q${1 + below(1 << 30)}`])();
+    return Array.from({ length: count }, (): Question => (below(3) === 0 ? { ask: 'entityKey', text: changed(pick(addresses)) } : { ask: pick(['checkKey', 'entityTarget']), key: key() }));
+}

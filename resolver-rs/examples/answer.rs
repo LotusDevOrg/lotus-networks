@@ -3,7 +3,7 @@
 //! the standard output.
 use std::io::{self, Read};
 
-use lotus_networks::{read_vote, vote_script, Claimed, Definitions, Direction, Name, NetworkInfo, NoTarget, NoTextTarget, Page, Status, Target};
+use lotus_networks::{check_key, entity_target, read_vote, vote_script, Claimed, Definitions, Direction, EntityScheme, KeyProblem, Name, NetworkInfo, NoTarget, NoTextTarget, Page, Status, Target};
 use serde_json::{json, Value};
 
 fn target(t: &Target) -> Value {
@@ -95,6 +95,22 @@ fn one(d: &Definitions, q: &Value) -> Option<Value> {
         "targetOfVote" => {
             let vote = asked(&q["vote"])?;
             target(&d.target_of_vote(vote.number?, &vote.profile, vote.post)?)
+        }
+        "entityKey" => {
+            let found = d.entity_key(text(q, "text"))?;
+            json!({ "key": found.key, "scheme": if found.scheme == EntityScheme::Wd { "wd" } else { "dns" }, "page": found.page })
+        }
+        "checkKey" => match check_key(text(q, "key")).err()? {
+            KeyProblem::TooLong => "too_long",
+            KeyProblem::Scheme => "scheme",
+            KeyProblem::Syntax => "syntax",
+            KeyProblem::CheckDigit => "check_digit",
+        }
+        .into(),
+        "entityTarget" => {
+            let mut found = target(&entity_target(text(q, "key"))?);
+            found["key"] = q["key"].clone();
+            found
         }
         other => panic!("unknown question {other:?}"),
     })

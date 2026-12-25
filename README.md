@@ -19,6 +19,7 @@ for every app: one small data file per network, with its test cases.
 | [`register.json`](register.json), [`REGISTER.md`](REGISTER.md) | Which number is which network in a vote, as data and as a page |
 | [`spec/DEFINITION.md`](spec/DEFINITION.md) | The rules of a definition |
 | [`spec/TARGETS.md`](spec/TARGETS.md) | What a vote target is, and how to choose the ids of a network |
+| [`spec/ENTITIES.md`](spec/ENTITIES.md), [`entities/`](entities/) | Votes on a website or a Wikidata item: the rules, and the test cases |
 | [`resolver-ts/`](resolver-ts/) | The program that turns a link into a target, in TypeScript, with no dependency |
 | [`resolver-rs/`](resolver-rs/) | The same in Rust |
 | [`conformance/`](conformance/) | Cases for every resolver, and the program that asks the two the same questions |
@@ -125,10 +126,26 @@ The two resolvers give the same answers. `npm run agree` shows it: it asks both
 the cases of every network, the definitions with a mistake, and random questions
 (`-- --count 1000000 --seed 2` for more and other ones). It needs cargo.
 
-## Not in this version
+## Websites and Wikidata items
 
-Votes on a website or on a Wikidata item (entities) are not in this version.
-They will be one function with shared test cases, not network definitions.
+A vote can also be on a website, or on anything with an item in Wikidata. That
+needs no definition: the rules are the same for every site
+([spec/ENTITIES.md](spec/ENTITIES.md)).
+
+```ts
+import { entityKey, entityTarget, voteScript } from 'lotus-networks';
+
+entityKey(definitions, 'https://www.wikidata.org/wiki/Q243');    // { key: 'wd:Q243', scheme: 'wd', page: false }
+entityKey(definitions, 'https://m.x.com/alice');                 // null: on the site of a network
+const site = entityKey(definitions, 'https://www.example.com');  // { key: 'dns:example.com', scheme: 'dns', page: false }
+const target = site && entityTarget(site.key);                   // { network: 'entity', number: 6, kind: 'entity', profile: '2wdfizeo7qbypvkv6lp25a4p74', … }
+if (target) voteScript(target, 'for');
+```
+
+Ask `resolve` first. With `page: true` the address is one page of the site, and a
+vote would count for the whole site: ask the user before. What else an app does,
+for articles of Wikipedia and for merged items:
+[spec/ENTITIES.md](spec/ENTITIES.md#what-an-app-does).
 
 ## Versions
 

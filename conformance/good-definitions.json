@@ -166,5 +166,19 @@
       { "target": { "network": "demo", "kind": "channel", "profile": "c:news", "post": null }, "answer": "none" },
       { "target": { "network": "demo", "kind": "profile", "profile": "news", "post": null }, "answer": "https://demo.example/news" }
     ]
+  },
+  { "why": "sites under a network's hosts, and those beside them",
+    "set": { "hosts": ["demo.example", "www.demo.example", "go.demo.example", "www.only.example", "www.example", "shop.co.uk"] },
+    "cases": [
+      { "site": "https://only.example/", "answer": "none" },
+      { "site": "https://m.only.example/a", "answer": "none" },
+      { "site": "https://m.shop.co.uk/", "answer": "none" },
+      { "site": "https://www.shop.co.uk/", "answer": "none" },
+      { "site": "https://www.example/", "answer": "none" },
+      { "site": "https://other.co.uk/", "answer": "dns:other.co.uk" },
+      { "site": "https://other.example/a", "answer": "dns:other.example page" },
+      { "site": "https://notonly.example/", "answer": "dns:notonly.example" },
+      { "site": "https://demo.example.com/", "answer": "dns:demo.example.com" }
+    ]
   }
 ]

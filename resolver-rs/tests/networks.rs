@@ -65,6 +65,11 @@ fn other_definitions() {
                 assert_eq!(d.permalink(&target).as_deref().unwrap_or("none"), s(case, "answer"), "{}: {case}", definition["why"]);
                 continue;
             }
+            if let Some(site) = case["site"].as_str() {
+                let short = d.entity_key(site).map_or("none".to_owned(), |k| if k.page { format!("{} page", k.key) } else { k.key });
+                assert_eq!(short, s(case, "answer"), "{}: {case}", definition["why"]);
+                continue;
+            }
             let answer = match case["text"].as_str() {
                 Some(text) => d.resolve_text(text),
                 None if case["page"] == true => d.resolve_on_page(s(case, "address"), &page).map_err(NoTextTarget::Link),
