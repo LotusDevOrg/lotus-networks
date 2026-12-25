@@ -19,13 +19,28 @@ test('the tree without a change has no problem', async () => {
 
 test('files: broken JSON, a key twice, a wrong folder, a file too many or missing', async () => {
     await finds(changed([X, '"spec": 1,', '"spec": 1']), /networks\/twitter\/network\.json: not JSON/);
-    await finds(changed([X, '"hosts":', '"hosts": ["other.example"], "hosts":']), /networks\/twitter\/network\.json: the key "hosts" is there twice/);
+    await finds(changed([X, '"hosts":', '"hosts": ["other.example"], "hosts":']), /networks\/twitter\/network\.json: "hosts" stands twice in an object, at hosts$/);
+    // At every level, also with an escape, and in the test cases: the place is named.
+    await finds(changed([X, '"chars": "A-Za-z0-9_",', '"chars": "a-z", "ch\\u0061rs": "A-Za-z0-9_",']), /^networks\/twitter\/network\.json: "chars" stands twice in an object, at vars\.handle\.chars$/);
+    await finds(changed([X, '"claimed": [] }', '"claimed": [], "claimed": ["profile"] }']), /^networks\/twitter\/network\.json: "claimed" stands twice in an object, at targets\.1\.claimed$/);
+    await finds(changed([XV, '"kind": "profile",', '"kind": "post", "kind": "profile",']), /^networks\/twitter\/vectors\.json: "kind" stands twice in an object, at target\.1\.kind$/);
     await finds(changed([X, '"id": "twitter"', '"id": "x"']), /networks\/twitter\/network\.json: id must be "twitter"/);
     await finds(changed([XV, '"network": "twitter"', '"network": "x"']), /networks\/twitter\/vectors\.json: network must be "twitter"/);
     const files = new Map(clean.files);
     files.set('networks/twitter/notes.txt', 'x');
     files.delete(YV);
     await finds({ files }, /networks\/twitter\/notes\.txt: unexpected file/, /networks\/youtube: vectors\.json is missing/);
+});
+
+test('files: a file that cannot be read is told once, also when its test cases are missing', async () => {
+    for (const [from, to, says] of [['"spec": 1,', '"spec": 1', 'not JSON: '], ['"spec": 1,', '"spec": 1, "spec": 1,', '"spec" stands twice in an object, at spec']] as const) {
+        const files = new Map(changed([X, from, to]).files);
+        const told = async (): Promise<string[]> => (await checkTree({ files })).problems.filter((p) => p.startsWith(`${X}: `));
+        const both = await told();
+        assert.ok(both.length === 1 && both[0]?.startsWith(`${X}: ${says}`), both.join('\n'));
+        files.delete(XV);
+        assert.deepEqual(await told(), both);
+    }
 });
 
 test('definitions: the schema and the resolver both refuse an unknown field', async () => {

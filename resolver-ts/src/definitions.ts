@@ -4,6 +4,7 @@
  * others keep loading.
  */
 import { CODECS, type Codec } from './codecs.ts';
+import { readJson } from './json.ts';
 import { canMeet, lowerAscii, readPart, type Part, type Template } from './template.ts';
 
 export const KINDS = ['post', 'profile', 'message', 'video', 'channel'] as const;
@@ -547,7 +548,7 @@ export function loadDefinitions(sources: readonly unknown[], outside: readonly u
             const index = first + i;
             let id: string | null = null;
             try {
-                const value: unknown = typeof source === 'string' ? JSON.parse(source) : source;
+                const value: unknown = typeof source === 'string' ? readJson(source) : source;
                 const given = typeof value === 'object' && value !== null ? (value as Json)['id'] : null;
                 id = typeof given === 'string' ? given : null;
                 const net = network(value, check !== null);
@@ -555,7 +556,7 @@ export function loadDefinitions(sources: readonly unknown[], outside: readonly u
                 good.push({ index, net });
             } catch (e) {
                 // Whatever happens in one definition, the others load.
-                const what = e instanceof Mistake ? '' : e instanceof SyntaxError ? 'not JSON: ' : 'cannot be read: ';
+                const what = e instanceof Mistake || e instanceof SyntaxError ? '' : 'cannot be read: ';
                 errors.push({ index, id, message: what + (e instanceof Error ? e.message : String(e)) });
             }
         }

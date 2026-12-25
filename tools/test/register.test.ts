@@ -42,7 +42,7 @@ test('npm run register on a file that cannot be used: which file and what, not a
 test('npm run register never writes over a mistake in register.json', () => {
     const text = tree.files.get('register.json') ?? '';
     const from = (a: string, b: string) => { assert.ok(text.includes(a)); return { files: new Map([...tree.files, ['register.json', text.replace(a, b)]]) }; };
-    for (const [a, b, says] of [['"spec": 1', '"spec": 2', /spec/], ['"spec": 1', '"spec": 1, "x": 1', /"x"/], ['"about": "Nostr"', '"about": "Nostr", "about": "Other"', /the key "about" is there twice/], [text, '{}', /schema/], [text, '{', /not JSON/]] as const) {
+    for (const [a, b, says] of [['"spec": 1', '"spec": 2', /spec/], ['"spec": 1', '"spec": 1, "x": 1', /"x"/], ['"about": "Nostr"', '"about": "Nostr", "about": "Other"', /"about" stands twice in an object, at networks\.2\.about/], [text, '{}', /schema/], [text, '{', /not JSON/]] as const) {
         assert.throws(() => newRegister(from(a, b)), (e: Error) => /^register\.json: /.test(e.message) && says.test(e.message), b.slice(0, 40));
     }
     assert.equal(newRegister(tree)['register.json'], text);

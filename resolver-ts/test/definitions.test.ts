@@ -46,6 +46,20 @@ test('what is not a definition at all is refused', () => {
     }
 });
 
+test('a JSON text in which a name stands twice in one object is refused: a reader could see the other value', () => {
+    const text = JSON.stringify(demo());
+    for (const [from, to, says] of [
+        ['"spec":1', '"spec":1,"spec":1', '"spec" stands twice in an object, at spec'],
+        ['"claimed":["profile"]', '"claimed":[],"claimed":["profile"]', '"claimed" stands twice in an object, at targets.'],
+        ['"min":2', '"min":1,"m\\u0069n":2', '"min" stands twice in an object, at vars.user.min'],
+    ] as const) {
+        assert.ok(text.includes(from), from);
+        const { definitions, errors } = loadDefinitions([text.replace(from, to), other()]);
+        assert.deepEqual([errors.length, errors[0]?.index, definitions.networks.map((n) => n.id)], [1, 0, ['other']]);
+        assert.ok(errors[0]!.message.startsWith(says), errors[0]!.message);
+    }
+});
+
 test('a definition that cannot even be read does not stop the others', () => {
     const trap = Object.defineProperty({}, 'spec', { enumerable: true, get() { throw new RangeError('too deep'); } });
     const huge = demo();

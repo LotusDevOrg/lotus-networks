@@ -95,3 +95,26 @@ test('the command: a folder anywhere, other files in it ignored, nothing written
         rmSync(dir, { recursive: true });
     }
 });
+
+test('a file that cannot be read is told once, with its name', async () => {
+    for (const [to, says] of [['"spec": 1', /^network\.json: not JSON: /], ['"spec": 1, "sp\\u0065c": 1,', /^network\.json: "spec" stands twice in an object, at spec$/]] as const) {
+        const { problems } = await checkFolder(folder(['"spec": 1,', to]), known);
+        assert.equal(problems.length, 1, problems.join('\n'));
+        assert.match(problems[0] ?? '', says);
+    }
+    const dir = mkdtempSync(join(tmpdir(), 'lotus-networks-'));
+    try {
+        const { network, vectors } = folder();
+        for (const [files, says] of [
+            [{ 'network.json': Buffer.from(network.replace('"Videos"', '"Vid\u00e9os"'), 'latin1'), 'vectors.json': vectors }, /network\.json: not UTF-8/],
+            [{ 'network.json': network, 'vectors.json': `\ufeff${vectors}` }, /vectors\.json: not JSON: /],
+        ] as const) {
+            for (const [name, content] of Object.entries(files)) writeFileSync(join(dir, name), content);
+            const { status, stdout, stderr } = spawnSync(process.execPath, [fileURLToPath(new URL('tools/check.ts', root)), dir], { encoding: 'utf8' });
+            assert.notEqual(status, 0, stdout);
+            assert.match(stderr, says);
+        }
+    } finally {
+        rmSync(dir, { recursive: true });
+    }
+});

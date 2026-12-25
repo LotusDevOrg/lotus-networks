@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import type { checkFolder, checkTree } from './lib/check-tree.ts';
 import { checkChanges } from './lib/changes.ts';
-import { networkIds, readCommit, readTree } from './lib/tree.ts';
+import { named, networkIds, readCommit, readTree, textOf } from './lib/tree.ts';
 
 const root = new URL('../', import.meta.url);
 
@@ -60,7 +60,7 @@ async function repository(given: string | undefined): Promise<Result> {
 
 async function folder(path: string): Promise<Result> {
     const dir = resolve(path);
-    const file = (name: string): string => readFileSync(join(dir, name), 'utf8');
+    const file = (name: string): string => named(name, () => textOf(readFileSync(join(dir, name))));
     const { problems, warnings, cases } = await (await checks()).checkFolder({ network: file('network.json'), vectors: file('vectors.json') }, readTree(root));
     return { problems, warnings, summary: `${dir}: ${cases} questions` };
 }

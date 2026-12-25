@@ -1,12 +1,13 @@
 /** Every rule about the content of networks/ and the register, and about a definition kept elsewhere. */
 import { tables } from '../../resolver-ts/src/definitions.ts';
 import { loadDefinitions } from '../../resolver-ts/src/index.ts';
+import { readJson } from '../../resolver-ts/src/json.ts';
 import { canMeet } from '../../resolver-ts/src/template.ts';
 import { casesOf, chainCases, droppedParts, groupProblems, type Case } from './cases.ts';
 import { typescript, type Engine } from './engine.ts';
 import { letterNotes, outsideProblems, registerPage, registerProblems, registerText, siteProblems, syncRegister, updatedRegister } from './register.ts';
 import { schemaProblems } from './schemas.ts';
-import { jsonOf, keyTwice, networkIds, type Tree } from './tree.ts';
+import { jsonOf, networkIds, type Tree } from './tree.ts';
 import type { Definition, Register, Vectors } from './vectors.ts';
 
 export interface Report {
@@ -21,16 +22,18 @@ export interface Report {
 function read<T>(text: string, path: string, schema: Parameters<typeof schemaProblems>[0], problems: string[]): T | null {
     let value: unknown;
     try {
-        value = JSON.parse(text);
+        value = readJson(text);
     } catch (e) {
-        problems.push(`${path}: not JSON: ${(e as SyntaxError).message}`);
+        problems.push(`${path}: ${(e as Error).message}`);
         return null;
     }
-    const twice = keyTwice(text);
-    const found = [...(twice === null ? [] : [`the key "${twice}" is there twice`]), ...schemaProblems(schema, value)];
+    const found = schemaProblems(schema, value);
     problems.push(...found.map((p) => `${path}: ${p}`));
     return found.length === 0 ? (value as T) : null;
 }
+
+/** Add what is not told yet: a file that is no JSON is refused here and by the loader, in the same words. */
+const tell = (problems: string[], more: readonly string[]): void => { for (const p of more) if (!problems.includes(p)) problems.push(p); };
 
 /** What "npm run register" writes. Throws when register.json has a mistake: writing it again would hide it. */
 export function newRegister(tree: Tree): ReturnType<typeof updatedRegister> {
@@ -101,7 +104,7 @@ export async function checkTree(tree: Tree, engines: readonly Engine[] = [typesc
 
     // All definitions together: hosts, ids and numbers must not collide.
     const { definitions, errors } = loadDefinitions(texts.map((t) => t.text));
-    for (const e of errors) if (!e.message.startsWith('not JSON')) problems.push(`${texts[e.index]?.path ?? '?'}: ${e.message}`);
+    tell(problems, errors.map((e) => `${texts[e.index]?.path ?? '?'}: ${e.message}`));
     const usable = networks.filter(({ definition }) => definitions.networks.some((n) => n.id === definition.id));
     const cases = usable.flatMap(({ definition, vectors, text }) => allCases(definition, vectors, text, `networks/${definition.id}/vectors.json`, problems));
     await ask(engines, usable.map((n) => n.text), cases, problems);
@@ -129,8 +132,8 @@ export async function checkFolder(files: { readonly network: string; readonly ve
 
     const texts = networkIds(known).map((id) => known.files.get(`networks/${id}/network.json`) ?? '');
     const together = loadDefinitions([files.network, ...texts]);
-    const own = together.errors.filter((e) => e.index === 0 && !e.message.startsWith('not JSON'));
-    problems.push(...own.map((e) => `network.json: ${e.message}`));
+    const own = together.errors.filter((e) => e.index === 0);
+    tell(problems, own.map((e) => `network.json: ${e.message}`));
     if (definition !== null) {
         const register = jsonOf(known, 'register.json') as Register;
         problems.push(...outsideProblems(definition, register, networkIds(known).map((id) => jsonOf(known, `networks/${id}/network.json`) as Definition)).map((p) => `network.json: ${p}`));

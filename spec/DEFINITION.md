@@ -52,6 +52,15 @@ definitions that claim the same host, id, number or RANK name are both
 refused. Whatever is wrong in one definition, and however large it is, the others
 load.
 
+The file is JSON in UTF-8, without a byte order mark, and so are the test cases and the
+register. **What two readers could understand differently refuses the whole file**: a
+name that stands twice in one object, also when one of the two is written with an escape,
+half of a surrogate pair, a number too large for a reader, and more than 127 brackets one
+in the other. Many readers keep the last of two values without a word, so a person would
+see one and an app use the other. An app that parses the file itself, and hands over the
+value, makes this check before. [one-meaning.json](../conformance/one-meaning.json) holds
+the cases for every program.
+
 A definition has at most 64 hosts, 64 parts, 64 entries in `targets` and 64 in
 `refuse`; a part at most 256 words in `not`; an address shape at most 16 segments
 and 8 parameters; a `page_id` at most 8 checks.
