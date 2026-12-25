@@ -205,14 +205,34 @@ const BEFORE = "([{'*,;:!|";
 const AFTER = ".,;:!?)]}'*|";
 /** Marks of emphasis that can also be part of an id. */
 const EMPHASIS = '_~';
+/** Marks of punctuation that are not ASCII and that nobody takes for a part of an address. Ranges of code points. */
+const MARKS: readonly (readonly [number, number])[] = [
+    [0xab, 0xab], [0xbb, 0xbb], [0x2018, 0x201f], [0x2039, 0x203a], [0x203c, 0x203c], [0x2047, 0x2049], [0x3001, 0x3002], [0x3008, 0x3011], [0x3014, 0x301b], [0x301d, 0x301f],
+    [0xff01, 0xff01], [0xff08, 0xff09], [0xff0c, 0xff0c], [0xff1b, 0xff1b], [0xff1f, 0xff1f], [0xff3b, 0xff3b], [0xff3d, 0xff3d], [0xff5b, 0xff5b], [0xff5d, 0xff5d], [0xff5f, 0xff64],
+];
+/** Letters of the scripts that are written without spaces: kana, Han, Hangul. */
+const UNSPACED: readonly (readonly [number, number])[] = [[0x3041, 0x3096], [0x30a1, 0x30fa], [0x30fc, 0x30fc], [0x4e00, 0x9fff], [0xac00, 0xd7a3]];
+/** Those that are a number, or look like a digit, a dash, a slash or a box in the place of one. */
+const LIKE_DIGITS = '\u4e00\u4e8c\u4e09\u56db\u4e94\u516d\u4e03\u516b\u4e5d\u5341\u767e\u5343\u4e07\u842c\u4ebf\u5104\u5146\u96f6\u4e28\u4e3f\u53e3\u30ce\u30cb\u30ed\u30fc';
+/** Two of these say that a link was cut short. */
+const DOTS = /[.\u3002\uff61,\u3001\uff64\uff0c]{2}/;
+/** Characters nobody sees: direction marks, joiners, spaces without width. */
+const HIDDEN: readonly (readonly [number, number])[] = [[0x200b, 0x200f], [0x2060, 0x2060], [0x2066, 0x2069], [0xfeff, 0xfeff]];
+const LETTERS = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
 /** A character that belongs to a word. */
 const WORD = /[A-Za-z0-9]/;
 const HOST_CHARS = new Set('abcdefghijklmnopqrstuvwxyz0123456789.-');
 
 /** Percent signs undone in one step, also those that hide another percent sign: "%2F" and "%252f" are "/". */
-const plainText = (text: string): string => lowerAscii(text.replace(/%(?:25)*([2-7][0-9A-Fa-f])/g, (_, digits: string) => String.fromCharCode(parseInt(digits, 16))));
-/** The same with every slash as "/", and right behind the host: "x.com.:443\" is "x.com/". */
-const unhide = (text: string): string => plainText(text).replace(/&#(?:47|x2f);|\\/g, '/').replace(/\.?(?::[0-9]+)?\//g, '/');
+const plainText = (text: string): string => lowerAscii(text.replace(/%(?:25)*([0-9A-Fa-f]{2})/g, (_, digits: string) => String.fromCharCode(parseInt(digits, 16))));
+const NAMED: Readonly<Record<string, string>> = { sol: '/', bsol: '\\', colon: ':', period: '.' };
+/** The characters that the source of a page writes by number or name: "&#47;", "&#x2F;", "&sol;" and "&amp;sol;" are "/". */
+const named = (text: string): string => text.replace(/&(?:amp;)*(?:#(?:0*([0-9]{2,3})(?![0-9])|x0*([2-7][0-9a-f])(?![0-9a-f]));?|(b?sol|colon|period);)/g, (all, decimal?: string, hex?: string, name?: string) => {
+    const code = decimal === undefined ? parseInt(hex ?? '', 16) : Number(decimal);
+    return name !== undefined ? NAMED[name] ?? all : code > 0x20 && code < 0x7f ? lowerAscii(String.fromCharCode(code)) : all;
+});
+/** Both undone, with every slash as "/", and right behind the host: "x.com.:443\" is "x.com/". */
+const unhide = (text: string): string => named(plainText(text)).replaceAll('\\', '/').replace(/\.?(?::[0-9]+)?\//g, '/');
 
 /** The host a run of its characters ends with: "...x.com" and "-x.com" are x.com behind a mark of the text, "not-x.com" is another one. */
 const hostAtEnd = (run: string): string => run.replace(/^(?:.*[.-]{2}|[.-])/, '');
@@ -223,8 +243,9 @@ const hostAtEnd = (run: string): string => run.replace(/^(?:.*[.-]{2}|[.-])/, ''
  * host may be `glued` to what stands before it.
  */
 function holdsLink(byHost: ReadonlyMap<string, Network>, piece: string, glued: boolean): boolean {
-    const text = unhide(piece);
-    if (text.includes('://')) return true;
+    const plain = unhide(piece);
+    if (plain.includes('://')) return true;
+    const text = plain.replace(/\.?:\//g, '/'); // "x.com:/" is "x.com/" too
     const hosts = glued ? [...byHost.keys()] : [];
     let start = 0;
     for (let i = 0; i < text.length; i++) {
@@ -235,9 +256,23 @@ function holdsLink(byHost: ReadonlyMap<string, Network>, piece: string, glued: b
     return false;
 }
 
-interface Place { readonly at: number; readonly end: number }
+/** One link: where it starts, its characters to the end of its word, and what stands behind it in "[address](address)". */
+interface Place { readonly at: number; readonly word: string; readonly behind: string }
 
-/** The links of a text, each from its "https" to the end of its word; null for one that cannot be read. */
+const among = (ranges: readonly (readonly [number, number])[], c: string): boolean => {
+    const code = c.codePointAt(0) ?? 0;
+    return ranges.some(([from, to]) => code >= from && code <= to);
+};
+
+/** "[address](address)": the address, and what is behind both. Null when the two differ in anything. */
+function shownTwice(word: string, at: number): { address: string; behind: string } | null {
+    const end = at > 0 && word.charAt(at - 1) === '[' ? word.indexOf('](', at) : -1;
+    if (end < 0) return null;
+    const address = word.slice(at, end);
+    return word.startsWith(`${address})`, end + 2) ? { address, behind: word.slice(end + 2 + address.length + 1) } : null;
+}
+
+/** The links of a text; null for one that cannot be read. */
 function linksOf(byHost: ReadonlyMap<string, Network>, text: string): (Place | null)[] {
     const links: (Place | null)[] = [];
     let start = 0;
@@ -252,10 +287,13 @@ function linksOf(byHost: ReadonlyMap<string, Network>, text: string): (Place | n
             let before = at;
             while (before > 0 && EMPHASIS.includes(word.charAt(before - 1))) before--;
             const readable = at >= 0 && word.startsWith('https', at) && (before === 0 || word.charCodeAt(before - 1) >= 0x80 || BEFORE.includes(word.charAt(before - 1)));
-            links.push(readable ? { at: start + at, end } : null);
+            const { address, behind } = (readable ? shownTwice(text.slice(start, end), at) : null) ?? { address: text.slice(readable ? start + at : end, end), behind: '' };
+            links.push(readable ? { at: start + at, word: address, behind } : null);
             // Anything after its host that reads as a link too, or in front of it: two links in one word.
-            const host = word.slice(scheme + 3).search(/[/?#]/);
-            if (holdsLink(byHost, word.slice(0, readable ? at : scheme), true) || (host >= 0 && holdsLink(byHost, word.slice(scheme + 3 + host), true))) links.push(null);
+            const own = readable ? address : word.slice(Math.max(at, 0));
+            const host = own.slice(own.indexOf('://') + 3).search(/[/?#]/);
+            const pieces = [word.slice(0, readable ? at : scheme), host < 0 ? '' : own.slice(own.indexOf('://') + 3 + host), behind];
+            if (pieces.some((piece) => holdsLink(byHost, piece, true))) links.push(null);
         }
         start = end + 1;
     }
@@ -270,10 +308,38 @@ function opens(mark: string, text: string): boolean {
     return false;
 }
 
-/** One link of a text, with and without the closing characters that may not belong to it. */
-function readLinkAt(definitions: Definitions, text: string, { at, end: wordEnd }: Place): TextResolution {
-    const link = text.slice(at, wordEnd);
+/**
+ * Whether nothing behind a link in its word can belong to the address: only
+ * marks and closing characters stand there; or, right behind the `number` that
+ * ends the link, letters of a script written without spaces. This names what may
+ * stand there. Whatever else does, there is no target.
+ */
+function endsBefore(behind: string, last: string, number: boolean): boolean {
+    const seen = [...behind].filter((c) => !among(HIDDEN, c));
+    const mark = (c: string): boolean => AFTER.includes(c) || among(MARKS, c);
+    if (DOTS.test(last + seen.join(''))) return false;
+    if (seen.every(mark)) return seen.length <= CLOSING_MAX;
+    const [first = ''] = behind;
+    return number && among(UNSPACED, first) && !LIKE_DIGITS.includes(first) && seen.every((c) => mark(c) || among(UNSPACED, c));
+}
+
+/** One link of a text. No address holds a character that is not ASCII: the first one behind the host may end the link. */
+function readLinkAt(definitions: Definitions, text: string, { at, word, behind }: Place): TextResolution {
     const closing = AFTER + [...EMPHASIS].filter((mark) => opens(mark, text.slice(0, at))).join('');
+    const cut = word.search(/[^\0-\x7f]/);
+    const link = cut < 0 ? word : word.slice(0, cut);
+    const answer = readAscii(definitions, link, closing);
+    if (answer.result !== 'target') return cut < 0 || answer.result === 'several_targets' ? answer : { result: 'bad_address' };
+    // The number of a post: another digit makes another one, and a letter none at all.
+    const { post } = answer.target;
+    const goesOn = (c: string): TextResolution => resolve(definitions, link + c);
+    const longer = goesOn('0');
+    const number = cut >= 0 && post !== null && link.endsWith(post) && !(longer.result === 'target' && sameItem(answer.target, longer.target)) && [...LETTERS].every((c) => ['no_match', 'bad_address'].includes(goesOn(c).result));
+    return (cut < 0 || endsBefore(word.slice(cut), link.slice(-1), number)) && endsBefore(behind, '', false) ? answer : { result: 'bad_address' };
+}
+
+/** One link, with and without the closing characters that may not belong to it. */
+function readAscii(definitions: Definitions, link: string, closing: string): TextResolution {
     let end = link.length;
     while (closing.includes(link.charAt(end - 1))) end--;
     // A link cut short ("https://…/123...") is not the link that was meant.

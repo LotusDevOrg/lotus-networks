@@ -275,6 +275,9 @@ What the app does:
    in `attributes` of the loaded network.
 2. It takes the attributes from one element, and the address from the page (or
    the frame) that holds this element.
+3. It takes the answer for this element as final. When that is `needs_lookup`, it
+   does not try other elements of the page until one gives a target: the user
+   pointed at this one.
 
 ## Refused addresses
 
@@ -370,6 +373,10 @@ Phones share a link with words around it. A text gives a target when it holds
 when a title repeats the link. Otherwise the app cannot know which one is meant:
 `several_targets`, and the user pastes the one.
 
+**A program may be stricter than these rules, never different.** It may give no target
+where they give one, for example because it lets fewer characters end a link. It never
+gives another target, and never one where they give none.
+
 - A text has at most 16384 characters, counted in units of UTF-16 (most emoji are
   two); beyond, the answer is `no_link`.
 - A word ends at white space, a quote `"`, a back-tick or an angle bracket. White
@@ -387,9 +394,16 @@ when a title repeats the link. Otherwise the app cannot know which one is meant:
   two: a second `://`, or a host of a loaded network followed by `/`, in front of
   the link or anywhere after its own host, also in its query or fragment and
   also right behind another letter.
-- No way of writing hides a link. For these rules, `%2F`, `%252F`, `\`, `&#47;` and
-  `&#x2F;` are `/`, and a dot or a port behind the host counts for nothing:
-  `x.com./` and `x.com:443/` hold `x.com`.
+- No way of writing hides a link. For these rules, a percent sign and two digits
+  are the character they stand for, also as `%252F`, and one of 80 to FF is a
+  character that belongs to no host; then a visible ASCII
+  character written by its number as in the source of a page (`&#47;`, `&#047;`,
+  `&#x2F;`, with or without the `;`) is that character, and so are `&sol;`, `&bsol;`,
+  `&colon;` and `&period;`, each also with `&amp;` for its `&`.
+  Then `\` is `/`, and a dot, a port or both in front of a `/` are left out: what
+  holds `://` now holds a link, also `foo:/./bar`. Last, a colon in front of a `/` is
+  left out too, with a dot in front of it. So `x.com./`, `x.com:443/` and `x.com:/`
+  hold `x.com`.
 - The link is read as it is, and again without each closing character at its end:
   `. , ; : ! ? ) ] } ' * |`, and `_` or `~` when the same mark opens an emphasis
   before the link (`-_see https://…_`): no ASCII letter or digit stands before that
@@ -400,11 +414,71 @@ when a title repeats the link. Otherwise the app cannot know which one is meant:
   character behind it that is not a closing one is neither a letter nor a digit
   (`_see https://…_/`). When the reading that ends there gives another target or
   a reason for none, the answer is `several_targets`.
-- A link followed by `..` was cut short, and one with more than 64 closing
-  characters is not read.
+- **An address is ASCII, so the first other character behind the host may end the
+  link.** What ends there must give a target when it is read as above (when its readings
+  disagree, the answer is `several_targets`), and behind it, to the end of the word, there
+  may stand **only** this:
+  - at most 64 marks, each a closing character of the first group above
+    (`. , ; : ! ? ) ] } ' * |`) or one of the list at the
+    [end of this section](#characters-behind-a-link): `。 、 ， ！ ？ ； 「 」 （ ） “ ” ‘ ’ « »`
+    and others like them;
+  - or, right behind the number of a post, kana, Han and Hangul, which are written
+    without spaces, and the same marks among them: `…/status/42を見て。`. The number is
+    made of digits only, the link ends in it, a digit more would make another number, and
+    a letter `A-Z a-z` more would give neither a target nor a reason. The first of
+    these letters is none of `一 二 三 四 五 六 七 八 九 十 百 千 万 萬 亿 億 兆 零 丨 丿 口 ノ ニ ロ ー`,
+    which are a number, or look like a digit, a dash, a slash or a box.
+
+  **Whatever else stands there, and whatever it means, the link cannot be read:** a letter,
+  a digit or a sign of an address (`x.com/alice。bob`, `…/42？comment=7`), the same in
+  another width or script (`…/42→４３`), an emoji, an arrow, a dash, `…`, a space nobody
+  sees with a word behind it. A name is never followed by letters: `x.com/aliceさん` may
+  be another name.
+
+  Characters that nobody sees do not count: U+200B to U+200F, U+2060, U+2066 to U+2069
+  and U+FEFF. But a letter must stand right behind the number, without one between.
+  Two in a row of `. 。 ｡ , 、 ､ ，` among what stands there, the last character of the
+  link included, say that the link was cut short, and it cannot be read.
+- `[address](address)`, the same text twice, is one link; the first address ends at the
+  first `](`. Behind the last bracket, too, only marks may stand, as above: shown as
+  Markdown, anything else goes on with the address (`[x.com/alic](x.com/alic)e`, each with
+  its `https://`). When the two differ in anything, they are two links, and a second link
+  inside the address is one as in any other word: `several_targets`.
+- A link with `..` among the closing characters at its end was cut short, and one
+  with more than 64 of them is not read.
 - A link that cannot be read gives `bad_address` when it is the only one, and
   `several_targets` when there are others. More than 32 links give
   `several_targets`.
+
+Some ordinary texts hold one link and still give no target; the user then pastes the
+link alone. Known ones: a letter behind a closing character of the link (`…/42's
+replies`, `<…/42|Alice>`, `[url]…/42[/url]`, `7,…/42,alice`), a link cut short (`…/42...`,
+`…/42…`), a link inside the query of another one, a query that holds a name ending in a
+known host (`?ref=about.me/alice` holds `t.me/`), a link without `https://`, and one with
+`http://`. So do words without a space behind a name (`x.com/aliceさん`) or behind a mark
+(`x.com/alice。See`), an emoji or a dash without a space (`…/42👍`, `…/42—great`), and a
+digit, a Latin letter or a sign among the words behind a number (`…/42の2枚目`,
+`…/42を見て#tag`).
+
+Known limit: beside a link that can be read, another one whose host is written with
+characters that are not ASCII (`x。com/alice`, `ｘ.com/alice`) or with one that nobody sees
+is not found when it stands in a word of its own. The answer is then the link that can be read.
+
+[texts.json](../conformance/texts.json) holds texts and their answers for every program
+that reads texts. An answer is `network:profile`, `network:profile/post`,
+`refused:reason` or another result. Where it is a target, a program gives this one or none;
+where it is not, a program gives no target.
+
+### Characters behind a link
+
+Code points, from and to. This is all that is allowed besides the closing characters.
+
+- Marks: AB, BB, 2018-201F, 2039-203A, 203C, 2047-2049, 3001-3002, 3008-3011,
+  3014-301B, 301D-301F, FF01, FF08-FF09, FF0C, FF1B, FF1F, FF3B, FF3D, FF5B, FF5D,
+  FF5F-FF64.
+- Letters, behind the number of a post only: 3041-3096, 30A1-30FA, 30FC, 4E00-9FFF,
+  AC00-D7A3.
+- Seen by nobody: 200B-200F, 2060, 2066-2069, FEFF.
 
 ## Votes read from the chain
 
