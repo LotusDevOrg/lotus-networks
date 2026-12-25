@@ -4,7 +4,7 @@
   "name": "Telegram",
   "status": "active",
   "rank": { "name": "telegram", "byte": 3, "named_from": "12.4.13", "layout": "plain" },
-  "hosts": ["t.me"],
+  "hosts": ["t.me", "www.t.me", "telegram.me", "www.telegram.me", "telegram.dog", "www.telegram.dog"],
   "vars": {
     "chat": { "chars": "0-9", "min": 10, "max": 10, "case": "exact", "codec": "u64" },
     "message": { "chars": "0-9", "min": 1, "max": 20, "case": "exact", "codec": "u64" },

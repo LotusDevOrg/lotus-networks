@@ -16,13 +16,23 @@
         "https://t.me/c/1234567890/4242?utm_source=share",
         "https://t.me/c/1234567890/4242#x",
         "https://T.ME/c/1234567890/4242",
-        "HTTPS://t.me/c/1234567890/4242"
+        "HTTPS://t.me/c/1234567890/4242",
+        "https://www.t.me/c/1234567890/4242",
+        "https://telegram.me/c/1234567890/4242",
+        "https://www.telegram.me/c/1234567890/4242",
+        "https://telegram.dog/c/1234567890/4242",
+        "https://www.telegram.dog/c/1234567890/4242"
       ]
     }
   ],
   "none": [
     { "address": "https://t.me/example_channel", "reason": "needs_lookup" },
     { "address": "https://t.me/example_channel/4242", "reason": "needs_lookup" },
+    { "address": "https://www.t.me/example_channel/4242", "reason": "needs_lookup" },
+    { "address": "https://telegram.me/example_channel/4242", "reason": "needs_lookup" },
+    { "address": "https://www.telegram.me/example_channel/4242", "reason": "needs_lookup" },
+    { "address": "https://telegram.dog/example_channel/4242", "reason": "needs_lookup" },
+    { "address": "https://www.telegram.dog/example_channel/4242", "reason": "needs_lookup" },
     { "address": "https://t.me/example_channel/4242?single", "reason": "needs_lookup" },
     { "address": "https://t.me/example_channel/7/4242", "reason": "needs_lookup" },
     { "address": "https://t.me/s/example_channel", "reason": "needs_lookup" },
@@ -60,6 +70,9 @@
     "https://t.me.other.example/c/1234567890/4242",
     "https://example.t.me/c/1234567890/4242",
     "https://t.me.example/c/1234567890/4242",
+    "https://telegram.me.other.example/c/1234567890/4242",
+    "https://example.telegram.me/c/1234567890/4242",
+    "https://telegram.dog.example/c/1234567890/4242",
     "https://t.me./c/1234567890/4242",
     "https://t.me:443/c/1234567890/4242",
     "https://t.me:8443/c/1234567890/4242",
@@ -92,6 +105,16 @@
     },
     {
       "address": "https://t.me/example_channel/4242",
+      "page": { "address": "https://t.me/s/example_channel", "attributes": { "data-post": "example_channel/4242", "data-view": { "base64url": "{\"c\":-1234567890,\"p\":4242,\"t\":1700000000,\"h\":\"0123456789abcdef01\"}" } } },
+      "target": { "kind": "message", "profile": "-1001234567890", "post": "4242", "claimed": [], "permalink": "https://t.me/c/1234567890/4242" }
+    },
+    {
+      "address": "https://telegram.me/example_channel/4242",
+      "page": { "address": "https://telegram.me/s/example_channel", "attributes": { "data-post": "example_channel/4242", "data-view": { "base64url": "{\"c\":-1234567890,\"p\":4242,\"t\":1700000000,\"h\":\"0123456789abcdef01\"}" } } },
+      "target": { "kind": "message", "profile": "-1001234567890", "post": "4242", "claimed": [], "permalink": "https://t.me/c/1234567890/4242" }
+    },
+    {
+      "address": "https://www.telegram.dog/example_channel/4242",
       "page": { "address": "https://t.me/s/example_channel", "attributes": { "data-post": "example_channel/4242", "data-view": { "base64url": "{\"c\":-1234567890,\"p\":4242,\"t\":1700000000,\"h\":\"0123456789abcdef01\"}" } } },
       "target": { "kind": "message", "profile": "-1001234567890", "post": "4242", "claimed": [], "permalink": "https://t.me/c/1234567890/4242" }
     },

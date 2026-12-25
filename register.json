@@ -9,7 +9,7 @@
     { "id": "lotus", "number": 0, "name": "lotus", "state": "active", "about": "Lotus address", "definition": false, "name_is": "brand", "hosts": [] },
     { "id": "twitter", "number": 1, "name": "twitter", "state": "active", "about": "X", "definition": true, "hosts": ["x.com", "www.x.com", "mobile.x.com", "twitter.com", "www.twitter.com", "mobile.twitter.com"] },
     { "id": "nostr", "number": 2, "name": "nostr", "state": "active", "about": "Nostr", "definition": false, "name_is": "brand", "hosts": [] },
-    { "id": "telegram", "number": 3, "name": "telegram", "state": "active", "about": "Telegram", "definition": true, "hosts": ["t.me"] },
+    { "id": "telegram", "number": 3, "name": "telegram", "state": "active", "about": "Telegram", "definition": true, "hosts": ["t.me", "www.t.me", "telegram.me", "www.telegram.me", "telegram.dog", "www.telegram.dog"] },
     { "id": "poker", "number": 4, "name": "poker", "state": "active", "about": "Poker players and events", "definition": false, "name_is": "word", "hosts": [] },
     { "id": "localbusiness", "number": 5, "name": "localbusiness", "state": "active", "about": "Local businesses, by registration number", "definition": false, "name_is": "word", "hosts": [] },
     { "id": "entity", "number": 6, "name": "entity", "state": "active", "about": "Things named by a canonical key", "definition": false, "name_is": "word", "hosts": [] },
