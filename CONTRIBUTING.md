@@ -187,6 +187,13 @@ Open an issue before any code. These parts decide what every app votes on;
 the maintainers write them, with two reviews. A new kind, reason or codec is
 such a change: apps need the words for it in every language first.
 
+A rule changes in [spec/DEFINITION.md](spec/DEFINITION.md) first, then in both
+resolvers. `npm run agree` compares them on the cases and on random questions; it
+needs [Rust](https://rustup.rs). When it shows a difference, put the question in
+`conformance/corpus.json` before the correction; a rule that needs another
+definition to be seen gets one in `conformance/good-definitions.json`, with its
+answers.
+
 ## Vulnerabilities
 
 Not in a public issue: see [SECURITY.md](SECURITY.md).

@@ -20,6 +20,8 @@ for every app: one small data file per network, with its test cases.
 | [`spec/DEFINITION.md`](spec/DEFINITION.md) | The rules of a definition |
 | [`spec/TARGETS.md`](spec/TARGETS.md) | What a vote target is, and how to choose the ids of a network |
 | [`resolver-ts/`](resolver-ts/) | The program that turns a link into a target, in TypeScript, with no dependency |
+| [`resolver-rs/`](resolver-rs/) | The same in Rust |
+| [`conformance/`](conformance/) | Cases for every resolver, and the program that asks the two the same questions |
 | [`kinds/`](kinds/) | The closed lists: kinds of items, reasons for a refusal |
 | [`tools/`](tools/) | The checks |
 
@@ -103,6 +105,25 @@ The resolver is TypeScript source without a build step. Node.js 22.18 or
 later runs it as it is from a copy of this repository; a bundler such as
 esbuild or Vite takes it from anywhere. The TypeScript compiler needs the
 option `allowImportingTsExtensions`.
+
+In Rust, `lotus-networks` is a crate without unsafe code. It reads JSON with
+`serde_json`; the rest is the standard library. The second list is
+`Definitions::load_with_outside(ours, theirs)`.
+
+```rust
+use lotus_networks::{vote_script, Definitions, Direction};
+
+let (definitions, errors) = Definitions::load(&[include_str!("networks/twitter/network.json")]);
+if let Ok(target) = definitions.resolve_text("Look: https://x.com/Alice/status/42?s=20") {
+    definitions.permalink(&target);        // Some("https://x.com/alice/status/42")
+    definitions.as_written(&target);       // true: the app confirms the author first
+    vote_script(&target, Direction::For);  // the bytes of the vote
+}
+```
+
+The two resolvers give the same answers. `npm run agree` shows it: it asks both
+the cases of every network, the definitions with a mistake, and random questions
+(`-- --count 1000000 --seed 2` for more and other ones). It needs cargo.
 
 ## Not in this version
 

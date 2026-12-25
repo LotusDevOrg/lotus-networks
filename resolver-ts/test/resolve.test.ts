@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { permalink, resolve, type Resolution, type Target } from '../src/index.ts';
+import { goodDefinitions, inShort } from '../../conformance/definitions.ts';
+import { typescript } from '../../tools/lib/engine.ts';
 import { demo, load } from './demo.ts';
 
 const defs = load(demo());
@@ -173,7 +175,10 @@ test('the first refusal that matches gives the reason', () => {
     for (const [list, reason] of [[refuse, 'no_author'], [[...refuse].reverse(), 'not_an_item']] as const) assert.deepEqual(resolve(load(demo({ refuse: [...list, (demo()['refuse'] as unknown[])[0]] })), 'https://demo.example/x/alice'), { result: 'refused', network: 'demo', reason });
 });
 
-test('an address that leads to another target is not given for this one', () => {
-    const d = load(demo({ vars: { user: vars['user'], group: vars['group'] }, targets: [one('profile', ['{user}'], '{user}'), one('channel', ['c', '{group}'], 'c:{group}')], refuse: [], permalink: { profile: 'https://demo.example/{user}', channel: 'https://demo.example/{group}' } }));
-    assert.equal(permalink(d, { network: 'demo', kind: 'channel', profile: 'c:news', post: null }), null);
+test('other definitions, each with its answers (conformance/good-definitions.json)', async () => {
+    for (const { why, definition, cases } of goodDefinitions()) {
+        const { refused, answers } = await typescript.answer([JSON.stringify(definition)], cases.map((c) => c.question));
+        assert.deepEqual(refused, [], why);
+        for (const [i, c] of cases.entries()) assert.equal(inShort(answers[i]), c.answer, `${why}: ${JSON.stringify(c.question)}`);
+    }
 });

@@ -1,0 +1,5 @@
+{
+  "about": "Ways to write a number, each put in the place of the first \"max\": 10 of demo.json. A number is the nearest one that 64 bits hold (IEEE 754). \"whole\": it is 10, and the definition loads. \"not_whole\": it is another one, and the definition is refused at vars.user.max.",
+  "whole": ["10", "10.0", "1e1", "1E+1", "100e-1", "0.1e2", "10.0000000000000001", "9.9999999999999999", "10.00000000000000000000000000000001"],
+  "not_whole": ["10.5", "10.000000000000001", "9.999999999999999", "10.00000000000000088817841970012523233890533447265626", "0.99999999999999994", "0.999999999999999944", "1e-400", "-10", "1e300"]
+}

@@ -1,0 +1,170 @@
+[
+  {
+    "why": "a refusal of another kind stays, also when needs_lookup stands before it; the page answers the look-up only",
+    "set": { "refuse": [
+      { "path": ["n"], "more": true, "reason": "needs_lookup" },
+      { "path": ["n", "{user}", "{number}"], "query": ["comment"], "reason": "not_an_item" },
+      { "path": ["{code}"], "reason": "short_link" }
+    ] },
+    "cases": [
+      { "address": "https://demo.example/n/alice/42?comment=7", "answer": "refused not_an_item" },
+      { "address": "https://demo.example/n/alice/42?comment=7", "page": true, "answer": "refused not_an_item" },
+      { "address": "https://demo.example/n/alice/42?c%6fmment=7", "page": true, "answer": "refused not_an_item" },
+      { "address": "https://demo.example/n/alice/42", "answer": "refused needs_lookup" },
+      { "address": "https://demo.example/n/alice/42", "page": true, "answer": "message -1001001234567 42" },
+      { "address": "https://demo.example/AbC123", "answer": "refused short_link" }
+    ]
+  },
+  {
+    "why": "a refusal for a look-up holds for the entries without a page",
+    "set": { "refuse": [{ "path": ["r"], "more": true, "reason": "needs_lookup" }, { "path": ["{code}"], "reason": "short_link" }] },
+    "cases": [
+      { "address": "https://demo.example/r/1234567890/42", "answer": "refused needs_lookup" },
+      { "address": "https://demo.example/r/1234567890/42", "page": true, "answer": "refused needs_lookup" }
+    ]
+  },
+  {
+    "why": "two entries that need the page and give two targets, the first way round",
+    "set": {
+      "targets.4": { "kind": "message", "path": ["r", "{room}", "{number}"], "profile": "-100{room}", "post": "{number}", "claimed": [], "bound": "scoped" },
+      "targets.6": { "kind": "message", "path": ["n", "{user}", "{number}"], "page_id": { "attr": "data-owner", "decode": "text", "is": "{room}", "checks": [{ "attr": "data-post", "is": "{user}/{number}" }] }, "profile": "-100{room}", "post": "{number}", "claimed": [], "bound": "scoped" }
+    },
+    "cases": [
+      { "address": "https://demo.example/n/alice/42", "page": true, "owner": "9999999999", "answer": "refused needs_lookup" },
+      { "address": "https://demo.example/n/alice/42", "page": true, "owner": "1001234567", "answer": "message -1001001234567 42" },
+      { "address": "https://demo.example/n/alice/42", "page": true, "answer": "message -1001001234567 42" }
+    ]
+  },
+  {
+    "why": "two entries that need the page and give two targets, the other way round",
+    "set": {
+      "targets.6": { "kind": "message", "path": ["n", "{user}", "{number}"], "page_id": { "attr": "data-view", "decode": "base64url-json", "field": "c", "is": "-{room}", "checks": [{ "attr": "data-post", "is": "{user}/{number}" }, { "field": "p", "is": "{number}" }] }, "profile": "-100{room}", "post": "{number}", "claimed": [], "bound": "scoped" },
+      "targets.5": { "kind": "message", "path": ["n", "{user}", "{number}"], "page_id": { "attr": "data-owner", "decode": "text", "is": "{room}", "checks": [{ "attr": "data-post", "is": "{user}/{number}" }] }, "profile": "-100{room}", "post": "{number}", "claimed": [], "bound": "scoped" }
+    },
+    "cases": [
+      { "address": "https://demo.example/n/alice/42", "page": true, "owner": "9999999999", "answer": "refused needs_lookup" },
+      { "address": "https://demo.example/n/alice/42", "page": true, "owner": "1001234567", "answer": "message -1001001234567 42" },
+      { "address": "https://demo.example/n/alice/42", "page": true, "answer": "message -1001001234567 42" }
+    ]
+  },
+  {
+    "why": "an address that is a target by itself stays that target, whatever the page says",
+    "set": { "targets.6": { "kind": "post", "path": ["n", "{user}", "{number}"], "profile": "{user}", "post": "{number}", "claimed": ["profile"] } },
+    "cases": [
+      { "address": "https://demo.example/n/alice/42", "answer": "post alice 42 profile" },
+      { "address": "https://demo.example/n/alice/42", "page": true, "answer": "post alice 42 profile" }
+    ]
+  },
+  {
+    "why": "two entries that read one address: every claim of both is kept, and two targets are none",
+    "set": {
+      "targets.6": { "kind": "post", "path": ["@{user}", "{number}"], "profile": "{user}", "post": "{number}", "claimed": ["post"] },
+      "targets.7": { "kind": "channel", "path": ["{group}:{user}"], "profile": "g:{group}/{user}", "claimed": [], "bound": "scoped" },
+      "targets.8": { "kind": "channel", "path": ["{user}"], "host": ["www.demo.example"], "profile": "g:{group}/{user}", "query": { "g": "{group}" }, "claimed": ["profile"] },
+      "targets.9": { "kind": "profile", "path": ["{user}"], "host": ["www.demo.example"], "query": { "g": "{group}" }, "profile": "{user}", "claimed": [] }
+    },
+    "cases": [
+      { "address": "https://demo.example/@alice/42", "answer": "post alice 42 profile post" },
+      { "address": "https://demo.example/@alice/42/more", "answer": "post alice 42 profile" },
+      { "address": "https://demo.example/garden:alice", "answer": "channel g:garden/alice -" },
+      { "address": "https://www.demo.example/alice?g=garden", "answer": "no_match" }
+    ]
+  },
+  {
+    "why": "a part that keeps its case, with reserved words and a prefix",
+    "set": {
+      "vars.user": { "chars": "A-Za-z0-9_", "min": 2, "max": 10, "case": "exact", "not": ["login"] },
+      "vars.code": { "chars": "A-Za-z0-9", "min": 4, "max": 8, "case": "exact", "prefix": "UC" }
+    },
+    "cases": [
+      { "address": "https://demo.example/@Alice", "answer": "profile Alice -" },
+      { "address": "https://demo.example/@LogIn", "answer": "no_match" },
+      { "address": "https://demo.example/@login1", "answer": "profile login1 -" },
+      { "address": "https://go.demo.example/UCab", "answer": "refused short_link" },
+      { "address": "https://go.demo.example/ucab", "answer": "no_match" },
+      { "address": "https://go.demo.example/abUC", "answer": "no_match" }
+    ]
+  },
+  {
+    "why": "a post that is a time-ordered record key (tid-u64)",
+    "set": { "vars.number": { "chars": "2-7a-z", "min": 13, "max": 13, "case": "exact", "codec": "tid-u64" }, "targets.5.page_id.checks.1": { "attr": "data-number", "is": "{number}" } },
+    "cases": [
+      { "address": "https://demo.example/@alice/2222222222223", "answer": "post alice 1 profile" },
+      { "address": "https://demo.example/@alice/bzzzzzzzzzzzz", "answer": "post alice 9223372036854775807 profile" },
+      { "address": "https://demo.example/@alice/c222222222222", "answer": "no_match" },
+      { "address": "https://demo.example/@alice/zzzzzzzzzzzzz", "answer": "no_match" },
+      { "address": "https://demo.example/@alice/2222222222222", "answer": "no_match" }
+    ]
+  },
+  {
+    "why": "a post that is a number of base 36 (base36-u64)",
+    "set": { "vars.number": { "chars": "0-9a-z", "min": 1, "max": 13, "case": "lower", "codec": "base36-u64" } },
+    "cases": [
+      { "address": "https://demo.example/@alice/16", "answer": "post alice 42 profile" },
+      { "address": "https://demo.example/@alice/3W5E11264SGSF", "answer": "post alice 18446744073709551615 profile" },
+      { "address": "https://demo.example/@alice/3w5e11264sgsg", "answer": "no_match" },
+      { "address": "https://demo.example/@alice/016", "answer": "no_match" },
+      { "address": "https://demo.example/@alice/0", "answer": "no_match" }
+    ]
+  },
+  {
+    "why": "letters written without spaces right behind a number of base 36: another letter could belong to it",
+    "set": { "vars.number": { "chars": "0-9a-z", "min": 1, "max": 12, "case": "lower", "codec": "base36-u64" } },
+    "cases": [
+      { "text": "https://demo.example/@alice/7", "answer": "post alice 7 profile" },
+      { "text": "https://demo.example/@alice/7を", "answer": "bad_address" }
+    ]
+  },
+  {
+    "why": "the same behind an id of letters that has its full length: they may follow a number only",
+    "set": { "vars.number": { "chars": "0-9a-z", "min": 3, "max": 3, "case": "lower", "codec": "base36-u64" } },
+    "cases": [
+      { "text": "https://demo.example/@alice/abc", "answer": "post alice 13368 profile" },
+      { "text": "https://demo.example/@alice/abcを", "answer": "bad_address" },
+      { "text": "https://demo.example/@alice/a42", "answer": "post alice 13106 profile" },
+      { "text": "https://demo.example/@alice/a42を", "answer": "bad_address" }
+    ]
+  },
+  {
+    "why": "the same behind a number, when the address with the number and one more letter is refused with a reason",
+    "set": {
+      "refuse.1": { "path": ["@{user}", "42x"], "reason": "not_an_item" },
+      "refuse.2": { "path": ["@{user}", "44Z"], "reason": "not_an_item" }
+    },
+    "cases": [
+      { "text": "https://demo.example/@alice/43を", "answer": "post alice 43 profile" },
+      { "text": "https://demo.example/@alice/42を", "answer": "bad_address" },
+      { "text": "https://demo.example/@alice/44を", "answer": "bad_address" }
+    ]
+  },
+  {
+    "why": "the same behind a number that is not in the target, also when it is the same one",
+    "set": {
+      "vars.photo": { "chars": "0-9", "min": 1, "max": 2, "case": "exact" },
+      "targets.0": { "kind": "post", "path": ["@{user}", "{number}"], "profile": "{user}", "post": "{number}", "claimed": ["profile"] },
+      "targets.6": { "kind": "post", "path": ["@{user}", "{number}", "photo", "{photo}"], "profile": "{user}", "post": "{number}", "claimed": ["profile"] }
+    },
+    "cases": [
+      { "text": "https://demo.example/@alice/1を", "answer": "post alice 1 profile" },
+      { "text": "https://demo.example/@alice/1/photo/1", "answer": "post alice 1 profile" },
+      { "text": "https://demo.example/@alice/1/photo/1を", "answer": "bad_address" }
+    ]
+  },
+  {
+    "why": "an address that leads to another target is not given for this one",
+    "set": {
+      "targets": [
+        { "kind": "profile", "path": ["{user}"], "profile": "{user}", "claimed": [] },
+        { "kind": "channel", "path": ["c", "{group}"], "profile": "c:{group}", "claimed": [] }
+      ],
+      "refuse": [],
+      "vars": { "user": { "chars": "a-z", "min": 2, "max": 10, "case": "lower" }, "group": { "chars": "a-z", "min": 1, "max": 8, "case": "exact" } },
+      "permalink": { "profile": "https://demo.example/{user}", "channel": "https://demo.example/{group}" }
+    },
+    "cases": [
+      { "address": "https://demo.example/c/news", "answer": "channel c:news -" },
+      { "target": { "network": "demo", "kind": "channel", "profile": "c:news", "post": null }, "answer": "none" },
+      { "target": { "network": "demo", "kind": "profile", "profile": "news", "post": null }, "answer": "https://demo.example/news" }
+    ]
+  }
+]

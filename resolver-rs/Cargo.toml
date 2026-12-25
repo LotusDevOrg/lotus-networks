@@ -1,0 +1,18 @@
+[package]
+name = "lotus-networks"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.86"
+description = "From a link to a RANK vote target: the resolver for the definitions of lotus-networks."
+license = "MIT"
+publish = false
+
+[dependencies]
+# Reads the definitions. The resolver itself uses the standard library only.
+# With float_roundtrip a number is the nearest one of 64 bits: without it,
+# 10.000000000000001 can be read as 10.
+serde_json = { version = "1", features = ["float_roundtrip"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"

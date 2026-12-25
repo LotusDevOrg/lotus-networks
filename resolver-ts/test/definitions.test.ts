@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { asWritten, BOUND, CLAIMED, CODECS, DECODES, KINDS, loadDefinitions, REASONS, resolve, sameSite } from '../src/index.ts';
-import { badDefinitions } from '../../conformance/bad.ts';
+import { badDefinitions } from '../../conformance/definitions.ts';
 import { demo } from './demo.ts';
 
 const A = 'https://demo.example/@alice';
@@ -190,4 +190,13 @@ test('-0 is the number 0', () => {
     const { definitions, errors } = loadDefinitions([JSON.stringify(demo()).replace('"byte":240', '"byte":-0')]);
     assert.deepEqual(errors, []);
     assert.equal(definitions.networks[0]?.number, 0);
+});
+
+test('a number in other ways of writing it (conformance/numbers.json)', () => {
+    const read = (file: string): string => readFileSync(new URL(`../../conformance/${file}`, import.meta.url), 'utf8');
+    const numbers = JSON.parse(read('numbers.json')) as { whole: string[]; not_whole: string[] };
+    for (const [list, expected] of [[numbers.whole, []], [numbers.not_whole, ['vars.user.max']]] as const) for (const number of list) {
+        const { errors } = loadDefinitions([read('demo.json').replace('"max": 10', `"max": ${number}`)]);
+        assert.deepEqual(errors.map((e) => e.message.split(': ')[0]), expected, number);
+    }
 });

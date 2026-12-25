@@ -54,3 +54,37 @@ jobs:
       # set of networks.
       - name: The same with one more network
         run: npm run try-guide
+
+  rust:
+    name: rust, both resolvers agree
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      - name: Install (lockfile, no install scripts)
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Rust (the version of rust-toolchain.toml)
+        working-directory: resolver-rs
+        run: rustup toolchain install
+
+      - name: Lints
+        working-directory: resolver-rs
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      - name: Tests
+        working-directory: resolver-rs
+        run: cargo test --locked
+
+      - name: Both resolvers answer the same
+        run: npm run agree -- --count 200000

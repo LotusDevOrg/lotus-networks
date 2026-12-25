@@ -180,25 +180,7 @@ test('Japanese, Chinese and Korean letters may follow at once, right behind the 
         const next = String.fromCodePoint((c.codePointAt(0) ?? 0) + beside);
         if (/[\u3041-\u3096\u30a1-\u30fa\u4e00-\u9fff]/.test(next) && !notFirst.has(next)) assert.equal(said(`${P}${next}\u3042`), 'alice/42', next);
     }
-    // A letter could go on with an id that only looks like a number.
-    const base36 = load(demo({ vars: { ...(demo()['vars'] as object), number: { chars: '0-9a-z', min: 1, max: 12, case: 'lower', codec: 'base36-u64' } } }));
-    assert.equal(resolveText(base36, 'https://demo.example/@alice/7').result, 'target');
-    assert.equal(resolveText(base36, 'https://demo.example/@alice/7\u3092').result, 'bad_address');
-    // Nor when the page behind the number and a letter is refused with a reason.
-    const refused = load(demo({ refuse: [...(demo()['refuse'] as object[]), { path: ['@{user}', '42x'], reason: 'not_an_item' }] }));
-    assert.equal(resolveText(refused, 'https://demo.example/@alice/43\u3092').result, 'target');
-    assert.equal(resolveText(refused, 'https://demo.example/@alice/42\u3092').result, 'bad_address');
-    // Nor behind another number that is not in the target, also when it is the same one.
-    const { more: _, ...post } = (demo()['targets'] as Record<string, unknown>[])[0] ?? {};
-    const photo = load(demo({ vars: { ...(demo()['vars'] as object), photo: { chars: '0-9', min: 1, max: 2, case: 'exact' } }, targets: [post, { ...post, path: ['@{user}', '{number}', 'photo', '{photo}'] }, ...(demo()['targets'] as object[]).slice(1)] }));
-    assert.equal(resolveText(photo, 'https://demo.example/@alice/1/photo/1').result, 'target');
-    assert.equal(resolveText(photo, 'https://demo.example/@alice/1/photo/1\u3092').result, 'bad_address');
-    // Nor behind an id of letters, also when it has its full length: this is for numbers only.
-    const three = load(demo({ vars: { ...(demo()['vars'] as object), number: { chars: '0-9a-z', min: 3, max: 3, case: 'lower', codec: 'base36-u64' } } }));
-    for (const id of ['abc', 'a42']) {
-        assert.equal(resolveText(three, `https://demo.example/@alice/${id}`).result, 'target', id);
-        assert.equal(resolveText(three, `https://demo.example/@alice/${id}\u3092`).result, 'bad_address', id);
-    }
+    // With other ids and other addresses behind the number: conformance/good-definitions.json.
 });
 
 test('what nobody sees ends the link at the end of its word only', () => {

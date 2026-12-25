@@ -17,6 +17,7 @@
     "networks": "node tools/check.ts",
     "register": "node tools/register.ts",
     "new-network": "node tools/new-network.ts",
+    "agree": "node conformance/agree.ts",
     "try-guide": "node tools/try-guide.ts",
     "check": "npm run typecheck && npm run networks && npm test"
   },

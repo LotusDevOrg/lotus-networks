@@ -131,7 +131,9 @@
       ["https://x.com/alice/status/42)を見て", "bad_address"],
       ["https://youtu.be/AAAAAAAAAAEを見て", "bad_address"],
       ["https://www.youtube.com/watch?v=AAAAAAAAAAE&t=42と", "bad_address"],
-      ["「https://x.com/alice」と", "bad_address"]
+      ["「https://x.com/alice」と", "bad_address"],
+      ["https://x.com/alice/status/1/photo/1", "twitter:alice/1"],
+      ["https://x.com/alice/status/1/photo/1を見て", "bad_address"]
     ],
     "letters without a space, with a letter, a digit or another sign further on": [
       ["https://x.com/alice/status/42の2枚目", "bad_address"],
@@ -369,7 +371,13 @@
       ["https://x.com/bob」「x.\u200bcom/alice」", "bad_address"],
       ["https://x.com/bob」「ｘ.com/alice」", "bad_address"],
       ["https://x.com/bob、x.com／alice", "bad_address"],
-      ["https://x.com/bob。\u202eecila/moc.x//:sptth", "bad_address"]
+      ["https://x.com/bob。\u202eecila/moc.x//:sptth", "bad_address"],
+      ["https://x.com/bob](https://x.com/bob)", "several_targets"],
+      ["(https://x.com/bob](https://x.com/bob)", "several_targets"],
+      ["https://x.com/bob?u=X.COM/alice", "several_targets"],
+      ["https://x.com/bob?u=x.com%252falice", "several_targets"],
+      ["x.com/alice,https://x.com/bob", "several_targets"],
+      ["x.com/alice,https://x.com/alice", "several_targets"]
     ],
     "known limits: a second link that is not seen": [
       ["https://x.com/bob x。com/alice", "twitter:bob"],
@@ -404,6 +412,30 @@
       ["https://x.com/bob?u=x.com／alice", "bad_address"],
       ["https://x.com/bob?u=x．com/alice", "bad_address"],
       ["https://x.com/bob?u=ｘ.com/alice", "bad_address"]
+    ],
+    "marks of emphasis: one alone opens nothing": [
+      ["_ https://x.com/alice_", "twitter:alice_"],
+      ["_ see https://x.com/alice_", "twitter:alice_"],
+      ["* https://x.com/alice_", "twitter:alice_"]
+    ],
+    "limits: 64 closing characters, 32 links": [
+      ["https://x.com/alice/status/42!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!", "twitter:alice/42"],
+      ["https://x.com/alice/status/42!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!", "bad_address"],
+      ["https://x.com/alice/status/42。!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!", "twitter:alice/42"],
+      ["https://x.com/alice/status/42。!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!", "bad_address"],
+      ["https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 ", "twitter:alice/42"],
+      ["https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 https://x.com/alice/status/42 ", "several_targets"]
+    ],
+    "the first and the last of the characters that nobody sees, and those beside them": [
+      ["https://x.com/alice/status/42\u200f", "twitter:alice/42"],
+      ["https://x.com/alice/status/42\u2060", "twitter:alice/42"],
+      ["https://x.com/alice/status/42\u2066", "twitter:alice/42"],
+      ["https://x.com/alice/status/42\u2069", "twitter:alice/42"],
+      ["https://x.com/alice/status/42\ufeff", "twitter:alice/42"],
+      ["https://x.com/alice/status/42\u2061", "bad_address"],
+      ["https://x.com/alice/status/42\u2065", "bad_address"],
+      ["https://x.com/alice/status/42\u206a", "bad_address"],
+      ["https://x.com/alice/status/42\ufefe", "bad_address"]
     ]
   }
 }
