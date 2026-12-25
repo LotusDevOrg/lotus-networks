@@ -552,7 +552,9 @@ A difference is refused unless the change adds an entry to `breaking` that names
 the case: its `group`, the `case` (its address or script), for a case of `page_id`
 its `page`, and `why`. An entry explains the change that adds it and no later one,
 so it is removed with the next change; one that explains nothing is refused too.
-Another `reason` for no target is not a difference. Two maintainers review such a
+A new case whose address gave no target before, and gives one now, needs no entry:
+the checks name it in a note for the reviewers. Another `reason` for no target is
+not a difference. Two maintainers review such a
 change.
 
 When a rule of this text becomes stricter, the definition from before may not load

@@ -174,8 +174,9 @@ What differs: [Definitions kept elsewhere](spec/DEFINITION.md#definitions-kept-e
 ## Changing a network
 
 - **Add a missing address**: add the case that fails today, then change the
-  definition. When the address gave no target before, list it under `breaking`
-  with the reason.
+  definition. When a case says today that the address gives no target, change
+  the case and list it under `breaking` with the reason. For an address that has
+  no case yet there is nothing to list: the checks name it to the reviewers.
 - **Change what an address means**: votes may already name the old target,
   and they cannot be moved. The checks refuse it unless the case is listed
   under `breaking` with the reason ([Changes](spec/DEFINITION.md#changes)).

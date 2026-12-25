@@ -109,6 +109,18 @@ test('an address that gave a target and gives another is reported from the defin
     assert.match(checkChanges(base, exact).join('\n'), /twitter.*same https:\/\/x\.com\/Alice.*: gave .*"alice".*now gives .*"Alice"/);
 });
 
+test('the new cases are asked too: a target that ends is reported, one that starts is a note', () => {
+    const none = (address: string): [string, string, string] => [V, '  "none": [\n', `  "none": [\n    { "address": "${address}" },\n`];
+    const word: [string, string, string] = [N, '"not": [', '"not": ["zebra", '];
+    assert.match(checkChanges(base, edit(word, none('https://x.com/zebra')))[0] ?? '', /none https:\/\/x\.com\/zebra: gave .*"zebra".*, now gives no target/);
+    assert.deepEqual(checkChanges(base, edit(word, none('https://x.com/zebra'), mark('none', 'https://x.com/zebra'))), []);
+
+    const notes: string[] = [];
+    const host: [string, string, string] = [N, '"hosts": [', '"hosts": ["m.x.com", '];
+    assert.deepEqual(checkChanges(base, edit(host, [V, '        "https://x.com/alice/",\n', '        "https://x.com/alice/",\n        "https://m.x.com/alice",\n']), notes), []);
+    assert.deepEqual(notes, ['networks/twitter: gave no target, now a vote is possible: https://m.x.com/alice']);
+});
+
 test('another reason for no target is not a changed meaning', () => {
     assert.deepEqual(checkChanges(base, edit([T, '{ "path": ["joinchat"], "more": true, "reason": "not_an_item" }', '{ "path": ["joinchat"], "more": true, "reason": "needs_lookup" }'])), []);
 });

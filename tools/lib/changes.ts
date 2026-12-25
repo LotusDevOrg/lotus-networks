@@ -84,17 +84,25 @@ function networkChanges(id: string, base: Tree, now: Tree, notes: string[]): str
         else problems.push(problem);
     };
 
-    // Ask both definitions every address of the earlier cases. The cases of now cannot hide anything here: a check that
-    // was loosened gives a target where there was none, also when its case was taken out.
+    // Ask both definitions every address of the earlier cases, then those that are new. The cases of now cannot hide
+    // anything here: a check that was loosened gives a target where there was none, also when its case was taken out.
     const load = (tree: Tree) => loadDefinitions([tree.files.get(file)]);
     const [was, is] = [load(base), load(now)];
     // Rules that became stricter may refuse the definition of before: then its cases say what it gave.
     const refused = was.errors[0]?.message;
     if (refused !== undefined) notes.push(`${file}: as it was before this change, it does not load any more (${refused}): compared with what its cases said`);
-    if (is.errors.length === 0) for (const a of addresses(cases)) {
+    const earlier = addresses(cases);
+    const known = new Set(earlier.map((a) => named('', a.address, a.page)));
+    const added = refused === undefined ? addresses(kept).filter((a) => !known.has(named('', a.address, a.page))) : [];
+    const started: string[] = [];
+    if (is.errors.length === 0) for (const a of [...earlier, ...added]) {
         const [gave, gives] = [refused === undefined ? answer(was.definitions, a) : a.said, answer(is.definitions, a)];
-        if (gave !== null && gave !== gives) changed(a.name, `networks/${id}: ${a.name}: gave ${gave}, now gives ${gives}; votes may be on it. Keep the answer, or explain it in "breaking"`);
+        if (gave === null || gave === gives) continue;
+        // What a network learns to read has a new case, and no vote until now.
+        if (gave === NONE && added.includes(a)) started.push(a.address);
+        else changed(a.name, `networks/${id}: ${a.name}: gave ${gave}, now gives ${gives}; votes may be on it. Keep the answer, or explain it in "breaking"`);
     }
+    if (started.length > 0) notes.push(`networks/${id}: gave no target, now a vote is possible: ${started.join(' ')}`);
     const found = meanings(kept);
     for (const [key, { name, means }] of meanings(cases)) {
         const means2 = found.get(key)?.means;
