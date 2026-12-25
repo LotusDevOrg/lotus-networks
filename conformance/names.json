@@ -11,7 +11,7 @@
     ["Poker", "poker"], ["P0ker", "poker"], ["Entity", "entity"], ["Local Business", "localbusiness"], ["Poker players and events", "poker"]
   ],
   "free": ["Twilog", "Telegraph", "Twitch", "PeerTube", "Line Blog", "note", "mixi", "Pixiv", "Tumblr", "Mastodon", "Lobste.rs", "Rock & Roll", "Mixcloud (music)", "Face to Face", "Alice's videos", "Videos: all of them",
-    "PokerStars", "PokerStrategy", "Pokernews", "Poker Table", "Identity", "Pilot USA", "Slot US", "Apollo Theater", "Rank Math", "La Voix du Nord",
+    "PokerStars", "PokerStrategy", "Pokernews", "Poker Table", "Identity", "Pilot USA", "Slot US", "Apollo Theater", "Open Math", "Nouvelles d'ici",
     "Xing", "XING", "Xanga", "Pixelfed", "Foxnews", "Netflix", "Matrix", "Quora", "9GAG", "500px", "2channel", "LinkedIn", "Online", "OnlyFans"],
   "beside": [
     { "known": "Discord", "is": "brand", "taken": ["Clisc0rd", "C1iscord", "Discord Bot", "MyDiscord"], "free": ["Discover", "Disco"] },

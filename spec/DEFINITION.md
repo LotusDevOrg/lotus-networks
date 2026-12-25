@@ -57,7 +57,8 @@ register. **What two readers could understand differently refuses the whole file
 name that stands twice in one object, also when one of the two is written with an escape,
 half of a surrogate pair, a number too large for a reader, and more than 127 brackets one
 in the other. Many readers keep the last of two values without a word, so a person would
-see one and an app use the other. An app that parses the file itself, and hands over the
+see one and an app use the other. Write every number with digits only: some programs read
+`1.0` and `1e0` as `1`, others refuse the file. An app that parses the file itself, and hands over the
 value, makes this check before. [one-meaning.json](../conformance/one-meaning.json) holds
 the cases for every program.
 
@@ -435,8 +436,8 @@ gives another target, and never one where they give none.
     without spaces, and the same marks among them: `…/status/42を見て。`. The number is
     made of digits only, the link ends in it, a digit more would make another number, and
     a letter `A-Z a-z` more would give neither a target nor a reason. The first of
-    these letters is none of `一 二 三 四 五 六 七 八 九 十 百 千 万 萬 亿 億 兆 零 丨 丿 口 ノ ニ ロ ー`,
-    which are a number, or look like a digit, a dash, a slash or a box.
+    these letters is no numeral, and does not look like a digit, a dash, a slash or a
+    box: the list at the end of this section names them.
 
   **Whatever else stands there, and whatever it means, the link cannot be read:** a letter,
   a digit or a sign of an address (`x.com/alice。bob`, `…/42？comment=7`), the same in
@@ -487,6 +488,9 @@ Code points, from and to. This is all that is allowed besides the closing charac
   FF5F-FF64.
 - Letters, behind the number of a post only: 3041-3096, 30A1-30FA, 30FC, 4E00-9FFF,
   AC00-D7A3.
+- Of these, not right behind the number: `一 二 三 四 五 六 七 八 九 十 百 千 万 萬 亿 億 兆 零 两 兩 廿 卅 卌 丗 幺 弌 弍 弎`,
+  `壱 壹 弐 贰 貳 貮 参 叁 參 叄 肆 伍 陸 陆 漆 柒 捌 玖 拾 佰 仟 阡 陌`,
+  `丨 丿 口 工 卜 ノ ニ ロ エ ー`.
 - Seen by nobody: 200B-200F, 2060, 2066-2069, FEFF.
 
 ## Votes read from the chain
@@ -566,8 +570,9 @@ a module of its own. The same rules and test cases apply. In addition, such a
 definition:
 
 - takes nothing of a network in the register, with or without a definition: not
-  its id, its RANK name, its name or what the register says it is. Names are
-  compared [as a reader sees them](#names-that-read-alike);
+  its id, its RANK name, its name or what the register says it is, nor one of its
+  hosts as a name: `T.me` is refused. Names are compared
+  [as a reader sees them](#names-that-read-alike);
 - has names in ASCII, at most 32 characters: words with one space between them, of
   letters, digits and `- _ . ' &`, with `(` in front of a word and `) , :` behind it;
 - has at most 8 hosts, none of them **on the site** of a network defined here:
@@ -623,6 +628,11 @@ is a brand; for the others, `name_is` in [register.json](../register.json) says 
    `DemoX` and `X2` are refused, `Xing` is not.
 6. An **ordinary word**, such as `poker`, is not allowed as the whole name. `PokerStars`
    is another name.
+
+Known limits: a brand that starts inside a word and runs over a sign is not seen
+(`mytele-gram`), nor one with another letter that is not on the list of look-alikes
+(`Tellegram`, `Twitler`). Such a name is allowed: these rules alone do not show that a name
+is honest.
 
 An app can compare with more names in the same way: those of its own products and
 of the other definitions it has. [names.json](../conformance/names.json) holds examples

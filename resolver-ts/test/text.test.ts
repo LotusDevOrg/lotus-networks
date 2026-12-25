@@ -146,6 +146,12 @@ test('the texts of conformance/texts.json give the answers it says', () => {
 
 const MARKS = ['\u3002', '\u3001', '\uff0c', '\uff01', '\uff1f', '\uff1b', '\u300d', '\u300f', '\uff09', '\u3011', '\u300b', '\u201d', '\u201c', '\u2019', '\u00bb', '\u203a'];
 
+/** The lists of spec/DEFINITION.md: marks, letters, those of the letters that are not right behind a number, unseen ones. */
+function characterLists(): string[] {
+    const spec = readFileSync(new URL('../../spec/DEFINITION.md', import.meta.url), 'utf8').split('### Characters behind a link')[1] ?? '';
+    return (spec.split('\n## ')[0] ?? '').split('\n- ').slice(1);
+}
+
 test('a mark that is not ASCII ends the link, when only marks follow in the word', () => {
     for (const mark of MARKS) for (const link of [P, A]) {
         const expected = link === P ? 'alice/42' : 'alice/';
@@ -167,7 +173,13 @@ test('Japanese, Chinese and Korean letters may follow at once, right behind the 
         for (const more of ['a', '7', '/', '#', '&', '=', '%', '-', '_', '@', '(', '..', '\u3002\u3002', '\uff17', '\uff0f', '\u2026', '\ud83d\ude02', '\u0430']) if (!word.includes(' ')) assert.equal(said(`${P}${word}${more}`), 'bad_address', JSON.stringify([word, more]));
     }
     // One that looks like a digit, a dash, a slash or a box, or is a number.
-    for (const c of '\u4e00\u4e8c\u4e09\u56db\u4e94\u516d\u4e03\u516b\u4e5d\u5341\u767e\u5343\u4e07\u842c\u4ebf\u5104\u5146\u96f6\u3007\u4e28\u4e3f\u53e3\u30ce\u30cb\u30ed\u30fc') assert.equal(said(`${P}${c}\u3042`), 'bad_address', c);
+    const notFirst = new Set((characterLists()[2] ?? '').match(/[^\0-\x7f]/g));
+    assert.ok(notFirst.size > 50);
+    for (const c of ['\u3007', ...notFirst]) assert.equal(said(`${P}${c}\u3042`), 'bad_address', c);
+    for (const c of notFirst) for (const beside of [-1, 1]) {
+        const next = String.fromCodePoint((c.codePointAt(0) ?? 0) + beside);
+        if (/[\u3041-\u3096\u30a1-\u30fa\u4e00-\u9fff]/.test(next) && !notFirst.has(next)) assert.equal(said(`${P}${next}\u3042`), 'alice/42', next);
+    }
     // A letter could go on with an id that only looks like a number.
     const base36 = load(demo({ vars: { ...(demo()['vars'] as object), number: { chars: '0-9a-z', min: 1, max: 12, case: 'lower', codec: 'base36-u64' } } }));
     assert.equal(resolveText(base36, 'https://demo.example/@alice/7').result, 'target');
@@ -206,10 +218,9 @@ test('other characters that are not ASCII never end a link: it could be another 
 });
 
 test('the characters behind a link are those of the list in spec/DEFINITION.md', () => {
-    const spec = readFileSync(new URL('../../spec/DEFINITION.md', import.meta.url), 'utf8').split('### Characters behind a link')[1] ?? '';
-    const lists = (spec.split('\n## ')[0] ?? '').split('\n- ').slice(1).map((item) => [...item.matchAll(/\b([0-9A-F]{2,5})(?:-([0-9A-F]{2,5}))?\b(?=[,.]|$)/gm)].map(([, from = '', to = from]) => [parseInt(from, 16), parseInt(to, 16)] as const));
-    assert.deepEqual(lists.map((l) => l.length), [20, 5, 4]);
-    const listed = (c: number): number => lists.findIndex((l) => l.some(([from, to]) => c >= from && c <= to));
+    const lists = characterLists().map((item) => [...item.matchAll(/\b([0-9A-F]{2,5})(?:-([0-9A-F]{2,5}))?\b(?=[,.]|$)/gm)].map(([, from = '', to = from]) => [parseInt(from, 16), parseInt(to, 16)] as const));
+    assert.deepEqual(lists.map((l) => l.length), [20, 5, 0, 4]);
+    const listed = (c: number): number => [lists[0], lists[1], lists[3]].findIndex((l) => l?.some(([from, to]) => c >= from && c <= to));
     // Every character of the blocks with marks and letters like these, both sides of each end, and some of all the rest.
     const all = new Set([[0x80, 0x700], [0x2000, 0x3200], [0xfe00, 0x10000]].flatMap(([from = 0, to = 0]) => Array.from({ length: to - from }, (_, i) => from + i)));
     for (const [from, to] of lists.flat()) for (const c of [from - 1, from, to, to + 1]) all.add(c);

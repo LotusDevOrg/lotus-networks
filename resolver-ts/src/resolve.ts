@@ -212,8 +212,10 @@ const MARKS: readonly (readonly [number, number])[] = [
 ];
 /** Letters of the scripts that are written without spaces: kana, Han, Hangul. */
 const UNSPACED: readonly (readonly [number, number])[] = [[0x3041, 0x3096], [0x30a1, 0x30fa], [0x30fc, 0x30fc], [0x4e00, 0x9fff], [0xac00, 0xd7a3]];
-/** Those that are a number, or look like a digit, a dash, a slash or a box in the place of one. */
-const LIKE_DIGITS = '\u4e00\u4e8c\u4e09\u56db\u4e94\u516d\u4e03\u516b\u4e5d\u5341\u767e\u5343\u4e07\u842c\u4ebf\u5104\u5146\u96f6\u4e28\u4e3f\u53e3\u30ce\u30cb\u30ed\u30fc';
+/** Those that are a numeral, also a formal one, or look like a digit, a dash, a slash or a box in the place of one. */
+const LIKE_DIGITS = '\u4e00\u4e8c\u4e09\u56db\u4e94\u516d\u4e03\u516b\u4e5d\u5341\u767e\u5343\u4e07\u842c\u4ebf\u5104\u5146\u96f6\u4e24\u5169\u5eff\u5345\u534c\u4e17\u5e7a\u5f0c\u5f0d\u5f0e'
+    + '\u58f1\u58f9\u5f10\u8d30\u8cb3\u8cae\u53c2\u53c1\u53c3\u53c4\u8086\u4f0d\u9678\u9646\u6f06\u67d2\u634c\u7396\u62fe\u4f70\u4edf\u9621\u964c'
+    + '\u4e28\u4e3f\u53e3\u5de5\u535c\u30ce\u30cb\u30ed\u30a8\u30fc';
 /** Two of these say that a link was cut short. */
 const DOTS = /[.\u3002\uff61,\u3001\uff64\uff0c]{2}/;
 /** Characters nobody sees: direction marks, joiners, spaces without width. */
