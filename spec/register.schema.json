@@ -41,6 +41,7 @@
           "about": { "type": "string", "minLength": 1, "pattern": "^[^|\\n]+$" },
           "same_as": { "description": "This is a second number of the same network.", "$ref": "#/$defs/number" },
           "definition": { "description": "Whether networks/<id>/ exists here.", "type": "boolean" },
+          "name_is": { "description": "Without a definition: the name of a site or a product, or an ordinary word. A name from outside may hold a word, not a brand.", "enum": ["brand", "word"] },
           "hosts": { "description": "Copied from the definition.", "type": "array", "items": { "type": "string" } }
         }
       }

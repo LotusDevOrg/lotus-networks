@@ -23,6 +23,14 @@ test('a new definition is added without a number, after the numbered ones; hosts
     assert.deepEqual(syncRegister(next, definitions), register);
 });
 
+test('a network of the register that gets a definition is a brand: name_is goes away, for people to write again without it', () => {
+    const facebook = { ...youtube, id: 'facebook', name: 'Facebook', hosts: ['facebook.example'], rank: { ...youtube.rank, name: 'facebook', byte: 8 } };
+    const entry = (r: typeof register): object | undefined => r.networks.find((n) => n.id === 'facebook');
+    const next = syncRegister(register, [...definitions, facebook]);
+    assert.deepEqual(entry(next), { id: 'facebook', number: 8, name: 'facebook', state: 'reserved', about: 'Facebook', definition: true, hosts: ['facebook.example'] });
+    assert.deepEqual(registerProblems(syncRegister(next, definitions), definitions), ['register.json: facebook: name_is must be "brand" or "word"']);
+});
+
 test('a number is never written by the program', () => {
     const next = syncRegister(register, definitions.map((d) => (d === youtube ? { ...youtube, rank: { ...youtube.rank, byte: 77 } } : d)));
     assert.equal(next.networks.find((n) => n.id === 'youtube')?.number, 10);

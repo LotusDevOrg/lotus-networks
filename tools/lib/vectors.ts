@@ -38,6 +38,8 @@ export interface RegisterEntry {
     /** A second number of the same network. */
     same_as?: number;
     definition: boolean;
+    /** Without a definition: how other names are compared with this one. */
+    name_is?: 'brand' | 'word';
     hosts: string[];
 }
 export interface Register {

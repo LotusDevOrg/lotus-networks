@@ -5,7 +5,7 @@ import { readJson } from '../../resolver-ts/src/json.ts';
 import { canMeet } from '../../resolver-ts/src/template.ts';
 import { casesOf, chainCases, droppedParts, groupProblems, type Case } from './cases.ts';
 import { typescript, type Engine } from './engine.ts';
-import { letterNotes, outsideProblems, registerPage, registerProblems, registerText, siteProblems, syncRegister, updatedRegister } from './register.ts';
+import { letterNotes, nameNotes, outsideProblems, registerPage, registerProblems, registerText, siteProblems, syncRegister, updatedRegister } from './register.ts';
 import { schemaProblems } from './schemas.ts';
 import { jsonOf, networkIds, type Tree } from './tree.ts';
 import type { Definition, Register, Vectors } from './vectors.ts';
@@ -117,7 +117,7 @@ export async function checkTree(tree: Tree, engines: readonly Engine[] = [typesc
         if (all.length === networkIds(tree).length && registerText(syncRegister(register, all)) !== registerFile) problems.push('register.json: does not match the definitions; run "npm run register"');
         if (tree.files.get('REGISTER.md') !== registerPage(register)) problems.push('REGISTER.md: does not match register.json; run "npm run register"');
     }
-    const warnings = networks.flatMap(({ definition }, i) => [...siteProblems(definition, networks.slice(i + 1).map((n) => n.definition)), ...dropNotes(definition), ...letterNotes(definition)].map((p) => `networks/${definition.id}/network.json: ${p}`));
+    const warnings = networks.flatMap(({ definition }, i) => [...siteProblems(definition, networks.slice(i + 1).map((n) => n.definition)), ...dropNotes(definition), ...letterNotes(definition), ...(register === null ? [] : nameNotes(definition, register, networks.map((n) => n.definition)))].map((p) => `networks/${definition.id}/network.json: ${p}`));
     return { problems, warnings, cases: cases.length };
 }
 

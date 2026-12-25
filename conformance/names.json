@@ -1,0 +1,25 @@
+{
+  "about": "Names a definition from outside cannot have, because a reader takes them for a network that is known here (spec/DEFINITION.md, \"Definitions kept elsewhere\"), and names it can. The same examples hold for every program that takes such a definition. They hold for a name, an id and a RANK name, except that signs and spaces are only in names. \"beside\" has more examples, as if the network of that name were known. An app can know more names than the register, and refuse more.",
+  "taken": [
+    ["YouTube", "youtube"], ["you-tube", "youtube"], ["You Tube Official", "youtube"], ["Y O U T U B E", "youtube"], ["Y0u 7u8e", "youtube"], ["Demo (You Tube)", "youtube"],
+    ["Telegram.", "telegram"], ["TeIegram", "telegram"], ["Te1egram", "telegram"], ["teIegrarn", "telegram"], ["7elegram", "telegram"], ["Telegram, the app", "telegram"],
+    ["Tw1tter", "twitter"], ["TvvITter", "twitter"], ["My Twitter", "twitter"], ["X.com", "twitter"], ["The X", "twitter"],
+    ["F4ce800k", "facebook"], ["Face-Book", "facebook"], ["N0str", "nostr"], ["Iotus", "lotus"], ["Lotus & more", "lotus"],
+    ["TelegramOfficial", "telegram"], ["OfficialTelegram", "telegram"], ["Telegram2", "telegram"], ["Tele gram Official", "telegram"], ["MyTele gram", "telegram"], ["Tele9ram", "telegram"], ["Tele6ram", "telegram"], ["mytele6ram", "telegram"], ["Teleqram", "telegram"], ["TeIe9rarnApp", "telegram"], ["T.me", "telegram"],
+    ["YouTubeApp", "youtube"], ["youtube2027", "youtube"], ["THEYOUTUBE", "youtube"], ["officialyouTube", "youtube"], ["LotusWallet", "lotus"], ["MyNostr", "nostr"], ["nostrnetwork", "nostr"],
+    ["TwitterNews", "twitter"], ["twitternews", "twitter"], ["tvvitternews", "twitter"], ["officialtw1tter", "twitter"], ["DemoX", "twitter"], ["X2", "twitter"], ["2X", "twitter"], ["1x", "twitter"],
+    ["Poker", "poker"], ["P0ker", "poker"], ["Entity", "entity"], ["Local Business", "localbusiness"], ["Poker players and events", "poker"]
+  ],
+  "free": ["Twilog", "Telegraph", "Twitch", "PeerTube", "Line Blog", "note", "mixi", "Pixiv", "Tumblr", "Mastodon", "Lobste.rs", "Rock & Roll", "Mixcloud (music)", "Face to Face", "Alice's videos", "Videos: all of them",
+    "PokerStars", "PokerStrategy", "Pokernews", "Poker Table", "Identity", "Pilot USA", "Slot US", "Apollo Theater", "Rank Math", "La Voix du Nord",
+    "Xing", "XING", "Xanga", "Pixelfed", "Foxnews", "Netflix", "Matrix", "Quora", "9GAG", "500px", "2channel", "LinkedIn", "Online", "OnlyFans"],
+  "beside": [
+    { "known": "Discord", "is": "brand", "taken": ["Clisc0rd", "C1iscord", "Discord Bot", "MyDiscord"], "free": ["Discover", "Disco"] },
+    { "known": "LINE", "is": "brand", "taken": ["L1ne", "LineApp", "My Line", "LI NE", "XMLLine"], "free": ["Online", "Airlines", "LINER", "Linear"] },
+    { "known": "Warm", "is": "brand", "taken": ["VVarrn", "WarmApp"], "free": ["Swarm", "Warming"] },
+    { "known": "Zoom", "is": "brand", "taken": ["2oom", "Z00M", "My Zoom"], "free": ["Zoomer", "Bazoom"] },
+    { "known": "Cloudburn", "is": "brand", "taken": ["CIoudbum", "Doudburn", "My Cloudburn"], "free": ["Cloudy", "Cloud", "Burner"] },
+    { "known": "Chess", "is": "word", "taken": ["Chess", "CHE55", "Ch-ess"], "free": ["Chessboard", "My Chess", "Chess 2"] }
+  ],
+  "no_name": ["Te|egram", "Te!egram", "You+ube", "F@cebook", "Video/s", "Videos ) all", "(", "...", " Videos", "Videos ", "Videos  all", "Vid\u00e9os", "Videos\u3164", ""]
+}

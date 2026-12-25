@@ -1,15 +1,12 @@
 /** register.json: which number is which network; its rules, and REGISTER.md written from it. */
 import { OUTSIDE, sameSite } from '../../resolver-ts/src/index.ts';
+import { hasLetter, readsLike } from './names.ts';
 import { jsonOf, networkIds, type Tree } from './tree.ts';
 import type { Definition, Register, RegisterEntry } from './vectors.ts';
 
 export const hex = (number: number): string => `0x${number.toString(16).padStart(2, '0')}`;
 
 const useOf = (register: Register, number: number): string | undefined => register.ranges.find((r) => number >= r.from && number <= r.to)?.use;
-/** Letters of other scripts that look like a Latin one, in lower case. */
-const LOOKS_LIKE = new Map([...'\u0430a\u0432b\u0435e\u0456i\u0458j\u043ak\u043cm\u043dh\u043eo\u0440p\u0441c\u0442t\u0443y\u0445x\u0455s\u051bq\u051dw\u04cfl\u0501d\u03b1a\u03b2b\u03b5e\u03b6z\u03b7n\u03b9i\u03bak\u03bcm\u03bdv\u03bfo\u03c1p\u03c4t\u03c5u\u03c7x\u0131i\u0142l\u00f8o'].flatMap((c, i, all) => (i % 2 === 0 ? [[c, all[i + 1] ?? ''] as const] : [])));
-/** A name as a reader sees it: "You Tube", "Y0utube." and one with letters that look the same are one; so are "l", "I", "1" and "|". */
-const seen = (name: string): string => [...name.normalize('NFKD').toLowerCase()].map((c) => LOOKS_LIKE.get(c) ?? c).join('').replaceAll(/[i1|]/g, 'l').replaceAll('0', 'o').replace(/[^\p{L}\p{N}]/gu, '');
 const names = (d: Definition): string[] => [...new Set(typeof d.name === 'string' ? [d.name] : Object.values(d.name))];
 
 /** The rules of the register itself, and that the definitions of this repository agree with it. */
@@ -33,6 +30,7 @@ export function registerProblems(register: Register, definitions: readonly Defin
             if (use === 'tests') say(`${hex(n.number)} is for tests only`);
             if (use === 'in_order' && useOf(register, n.number - 1) === 'in_order' && !byNumber.has(n.number - 1)) say(`${hex(n.number - 1)} is skipped: numbers are assigned in order`);
         }
+        if (n.definition !== (n.name_is === undefined)) say(`${n.id}: name_is must be ${n.definition ? 'left out: a network with a definition is a brand' : '"brand" or "word"'}`);
         if (n.same_as !== undefined) {
             if (byNumber.get(n.same_as)?.name !== n.name || n.same_as === n.number) say(`${n.id} is not the same network as ${hex(n.same_as)}`);
         } else for (const what of new Set([n.id, n.name])) {
@@ -46,7 +44,7 @@ export function registerProblems(register: Register, definitions: readonly Defin
         if (n === undefined) problems.push(`${mine}${d.id} is not in register.json; run "npm run register"`);
         else problems.push(...entryProblems(d, n).map((p) => mine + p));
     }
-    for (const [i, d] of definitions.entries()) problems.push(...nameProblems(d, register, definitions.slice(0, i), definitions.slice(i + 1)).map((p) => `networks/${d.id}/network.json: ${p}`));
+    for (const [i, d] of definitions.entries()) problems.push(...namesTaken(d, register, definitions.slice(0, i), definitions.slice(i + 1)).is.map((p) => `networks/${d.id}/network.json: ${p}`));
     return problems;
 }
 
@@ -61,16 +59,30 @@ function entryProblems(d: Definition, n: RegisterEntry): string[] {
     return problems;
 }
 
-/** An id, a RANK name or a brand name that a reader takes for one of another network, with a definition or only in the register. Of the `later` ones, only the hosts: of two equal names, the second one is told. */
-function nameProblems(d: Definition, register: Register, others: readonly Definition[], later: readonly Definition[] = []): string[] {
-    const known = [...others.map((o) => ({ id: o.id, called: [o.id, o.rank.name, ...names(o), ...o.hosts] })), ...later.map((o) => ({ id: o.id, called: [...o.hosts] })), ...register.networks.filter((n) => !n.definition).map((n) => ({ id: n.id, called: [n.id, n.name, n.about] }))].filter((n) => n.id !== d.id);
-    const problems = [...names(d).map((n) => ['name', n]), ['id', d.id], ['rank.name', d.rank.name]].flatMap(([field = '', name = '']) => {
+/**
+ * An id, a RANK name or a brand name that is, for a reader, the one of
+ * another network, with a definition or only in the register; or that holds
+ * it. Of the `later` networks, only the hosts count: of two equal names, the
+ * second one is told.
+ */
+function namesTaken(d: Definition, register: Register, others: readonly Definition[], later: readonly Definition[] = []): { is: string[]; holds: string[] } {
+    const known = [...others.map((o) => ({ id: o.id, group: 'brand' as const, called: [o.id, o.rank.name, ...names(o), ...o.hosts] })), ...later.map((o) => ({ id: o.id, group: 'brand' as const, called: [...o.hosts] })), ...register.networks.filter((n) => !n.definition).map((n) => ({ id: n.id, group: n.name_is ?? 'brand', called: [n.id, n.name, n.about] }))]
+        .filter((n) => n.id !== d.id);
+    const [is, holds]: [string[], string[]] = [[], []];
+    for (const [field, name] of [...names(d).map((n) => ['name', n] as const), ['id', d.id] as const, ['rank.name', d.rank.name] as const]) {
         const shown = `${field} ${JSON.stringify(name)}`;
-        if (seen(name) === '') return [`${shown} has no letter and no digit`];
-        const taken = known.find((n) => n.called.some((c) => seen(c) === seen(name)));
-        return taken === undefined ? [] : [`${shown} is the name of ${taken.id}`];
-    });
-    return problems.slice(0, 1); // the others say the same
+        if (!hasLetter(name)) is.push(`${shown} has no letter and no digit`);
+        const same = known.find((n) => n.called.some((c) => readsLike(name, c, n.group) === 'is'));
+        const inside = known.find((n) => n.called.some((c) => readsLike(name, c, n.group) === 'holds'));
+        if (same !== undefined) is.push(`${shown} is the name of ${same.id}`);
+        else if (inside !== undefined) holds.push(`${shown} holds the name of ${inside.id}`);
+    }
+    return { is: is.slice(0, 1), holds: holds.slice(0, 1) }; // the others say the same
+}
+
+/** Names of this repository that hold the one of another network: that can be right, for people to judge. */
+export function nameNotes(d: Definition, register: Register, others: readonly Definition[]): string[] {
+    return namesTaken(d, register, others.filter((o) => o.id !== d.id)).holds;
 }
 
 /** The letters of a name that are not plain ones: whether one passes for another is for people to judge. */
@@ -86,6 +98,9 @@ export function siteProblems(d: Definition, others: readonly Definition[]): stri
     return d.hosts.flatMap((host) => others.filter((o) => o.id !== d.id && o.hosts.some((h) => sameSite(h, host))).map((o) => `the host ${host} is on the site of ${o.id}`));
 }
 
+/** Other signs can pass for letters. */
+const NAME = /^(?:(?:^| )\(?[A-Za-z0-9._'&-]+[),:]*)+$/;
+
 /** A definition kept outside this repository: it adds a network, and takes or resembles none that is known here. */
 export function outsideProblems(d: Definition, register: Register, known: readonly Definition[]): string[] {
     const problems: string[] = [];
@@ -98,9 +113,11 @@ export function outsideProblems(d: Definition, register: Register, known: readon
     for (const name of names(d)) {
         const shown = JSON.stringify(name);
         if (!/^[\x20-\x7e]*$/.test(name)) problems.push(`name ${shown} must be ASCII: letters of another script can pass for those of a known name`);
+        else if (!NAME.test(name)) problems.push(`name ${shown} must be words with one space between them: letters, digits and - _ . ' & only, "(" in front of a word and ")" "," ":" behind it`);
         if ([...name].length > OUTSIDE.name) problems.push(`name ${shown} must have at most ${OUTSIDE.name} characters`);
     }
-    problems.push(...nameProblems(d, register, known));
+    const { is, holds } = namesTaken(d, register, known);
+    problems.push(...is, ...holds);
     if (d.hosts.length > OUTSIDE.hosts) problems.push(`hosts: at most ${OUTSIDE.hosts}`);
     problems.push(...siteProblems(d, known));
     const { byte } = d.rank;
@@ -118,7 +135,8 @@ export function syncRegister(register: Register, definitions: readonly Definitio
     const kept = register.networks
         .map((n) => {
             const d = n.same_as === undefined ? definitions.find((x) => x.id === n.id) : undefined;
-            return { ...n, definition: d !== undefined, hosts: d === undefined ? [] : [...d.hosts] };
+            const { name_is, hosts: _, ...rest } = n; // hosts comes last
+            return { ...rest, definition: d !== undefined, ...(d === undefined && name_is !== undefined ? { name_is } : {}), hosts: [...d?.hosts ?? []] };
         })
         .filter((n) => n.definition || n.number !== null);
     const added = definitions.filter((d) => !kept.some((n) => n.id === d.id))

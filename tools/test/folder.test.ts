@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { checkFolder } from '../lib/check-tree.ts';
+import { readsLike, type NameGroup } from '../lib/names.ts';
 import { tree as known } from './tree.ts';
 
 const root = new URL('../../', import.meta.url);
@@ -49,6 +50,19 @@ test('it takes nothing of a known network: id, names, host', async () => {
     for (const name of ['Y\u043euTube', '\u0425', 'Vid\u00e9os', 'Videos\u3164']) await finds(folder(['"name": "Videos"', `"name": "${name}"`]), /network\.json: name .* ASCII/);
     await finds(folder(['"name": "Videos"', '"name": "Videos of everybody and for everyone"']), /network\.json: name .* at most 32 characters/);
     await finds(folder(['"v.example"]', `"v.example", ${Array.from({ length: 6 }, (_, i) => `"h${i}.example"`).join(', ')}]`]), /network\.json: hosts: at most 8/);
+});
+
+test('its names are read as people read them (conformance/names.json)', async () => {
+    const { taken, free, no_name, beside } = JSON.parse(readFileSync(new URL('conformance/names.json', root), 'utf8')) as { taken: [string, string][]; free: string[]; no_name: string[]; beside: { known: string; is: NameGroup; taken: string[]; free: string[] }[] };
+    const named = (name: string): Files => folder(['"name": "Videos"', `"name": ${JSON.stringify(name)}`]);
+    for (const [name, network] of taken) await finds(named(name), new RegExp(`^network\\.json: name ".*" (is|holds) the name of ${network}$`));
+    for (const name of free) assert.deepEqual((await checkFolder(named(name), known)).problems, [], name);
+    for (const name of no_name) await finds(named(name), /^network\.json: (schema: |name[ :])/);
+    for (const { known, is, ...names } of beside) {
+        for (const name of names.taken) assert.notEqual(readsLike(name, known, is), null, name);
+        for (const name of names.free) assert.equal(readsLike(name, known, is), null, name);
+    }
+    for (const id of ['te1egram', 'tvvitter', 'you-tube-official', 'the-x']) await finds(folder(['"id": "videos"', `"id": "${id}"`]), new RegExp(`network\\.json: id "${id}" (is|holds) the name of (telegram|twitter|youtube)`));
 });
 
 test('its hosts are on no site of a known network', async () => {

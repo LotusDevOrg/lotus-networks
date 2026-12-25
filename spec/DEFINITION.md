@@ -566,8 +566,10 @@ a module of its own. The same rules and test cases apply. In addition, such a
 definition:
 
 - takes nothing of a network in the register, with or without a definition: not
-  its id, its RANK name or its name. A name is compared as a reader sees it,
-  without case, spaces and punctuation; it is ASCII, at most 32 characters;
+  its id, its RANK name, its name or what the register says it is. Names are
+  compared [as a reader sees them](#names-that-read-alike);
+- has names in ASCII, at most 32 characters: words with one space between them, of
+  letters, digits and `- _ . ' &`, with `(` in front of a word and `) , :` behind it;
 - has at most 8 hosts, none of them **on the site** of a network defined here:
   not its host, nor one under it, above it or beside it. Two hosts are on one
   site when their last two names are the same. Under a suffix such as `co.uk`
@@ -600,3 +602,28 @@ loader does not know the register: this command also compares the names with it.
 ```sh
 node tools/check.ts <folder with network.json and vectors.json>
 ```
+
+### Names that read alike
+
+A known name is a **brand** or an **ordinary word**. Every network with a definition here
+is a brand; for the others, `name_is` in [register.json](../register.json) says it.
+
+1. Only letters and digits count, without case. Those that look alike are one: `1 i l`,
+   `0 o`, `3 e`, `4 a`, `5 s`, `7 t`, `8 b`, `6 9 g q`, `2 z`.
+2. In the known name, `rn` is then `m`, `vv` is `w` and `cl` is `d`. In the new name, each of
+   these letters may be written as its pair: `Telegrarn` reads as `Telegram`. The
+   pairs of the new name are not replaced: `twitternews` holds `twitter`.
+3. A word starts behind a space or a sign, at a capital behind a small letter, at the
+   last capital of several when a small letter follows it (`XML|Feed`), and between a letter
+   and a digit.
+4. A **brand of 5 letters or more**, counted after step 2, is not allowed anywhere in the
+   new name: not in `TelegramOfficial`, not in `You Tube`. When it runs over a space or a sign,
+   it counts only from the start of a word: `Pilot USA` does not hold `Lotus`.
+5. A **shorter brand**, such as `X`, is not allowed as a whole word, or as several joined:
+   `DemoX` and `X2` are refused, `Xing` is not.
+6. An **ordinary word**, such as `poker`, is not allowed as the whole name. `PokerStars`
+   is another name.
+
+An app can compare with more names in the same way: those of its own products and
+of the other definitions it has. [names.json](../conformance/names.json) holds examples
+that every program must answer the same way.

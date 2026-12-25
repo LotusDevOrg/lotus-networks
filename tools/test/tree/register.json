@@ -6,16 +6,16 @@
     { "from": 240, "to": 255, "use": "tests" }
   ],
   "networks": [
-    { "id": "lotus", "number": 0, "name": "lotus", "state": "active", "about": "Lotus address", "definition": false, "hosts": [] },
+    { "id": "lotus", "number": 0, "name": "lotus", "state": "active", "about": "Lotus address", "definition": false, "name_is": "brand", "hosts": [] },
     { "id": "twitter", "number": 1, "name": "twitter", "state": "active", "about": "X", "definition": true, "hosts": ["x.com", "www.x.com", "mobile.x.com", "twitter.com", "www.twitter.com", "mobile.twitter.com"] },
-    { "id": "nostr", "number": 2, "name": "nostr", "state": "active", "about": "Nostr", "definition": false, "hosts": [] },
+    { "id": "nostr", "number": 2, "name": "nostr", "state": "active", "about": "Nostr", "definition": false, "name_is": "brand", "hosts": [] },
     { "id": "telegram", "number": 3, "name": "telegram", "state": "active", "about": "Telegram", "definition": true, "hosts": ["t.me"] },
-    { "id": "poker", "number": 4, "name": "poker", "state": "active", "about": "Poker players and events", "definition": false, "hosts": [] },
-    { "id": "localbusiness", "number": 5, "name": "localbusiness", "state": "active", "about": "Local businesses, by registration number", "definition": false, "hosts": [] },
-    { "id": "entity", "number": 6, "name": "entity", "state": "active", "about": "Things named by a canonical key", "definition": false, "hosts": [] },
-    { "id": "lotus", "number": 7, "name": "lotus", "state": "active", "about": "Lotus address", "same_as": 0, "definition": false, "hosts": [] },
-    { "id": "facebook", "number": 8, "name": "facebook", "state": "reserved", "about": "Facebook", "definition": false, "hosts": [] },
-    { "id": "fr-president-2027", "number": 9, "name": "fr-president-2027", "state": "active", "about": "Candidates of the French presidential election of 2027, by Wikidata id", "definition": false, "hosts": [] },
+    { "id": "poker", "number": 4, "name": "poker", "state": "active", "about": "Poker players and events", "definition": false, "name_is": "word", "hosts": [] },
+    { "id": "localbusiness", "number": 5, "name": "localbusiness", "state": "active", "about": "Local businesses, by registration number", "definition": false, "name_is": "word", "hosts": [] },
+    { "id": "entity", "number": 6, "name": "entity", "state": "active", "about": "Things named by a canonical key", "definition": false, "name_is": "word", "hosts": [] },
+    { "id": "lotus", "number": 7, "name": "lotus", "state": "active", "about": "Lotus address", "same_as": 0, "definition": false, "name_is": "brand", "hosts": [] },
+    { "id": "facebook", "number": 8, "name": "facebook", "state": "reserved", "about": "Facebook", "definition": false, "name_is": "brand", "hosts": [] },
+    { "id": "fr-president-2027", "number": 9, "name": "fr-president-2027", "state": "active", "about": "Candidates of the French presidential election of 2027, by Wikidata id", "definition": false, "name_is": "word", "hosts": [] },
     { "id": "youtube", "number": 10, "name": "youtube", "state": "reserved", "about": "YouTube", "definition": true, "hosts": ["www.youtube.com", "youtube.com", "m.youtube.com", "youtu.be"] }
   ]
 }

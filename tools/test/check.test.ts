@@ -200,10 +200,22 @@ test('names: "l", "I" and "1" look the same, and so do "o" and "0"; an id counts
     await finds(changed([Y, '"name": "YouTube"', '"name": "N0str"']), /name "N0str" is the name of nostr/);
     await finds(changed([Y, '"rank": { "name": "youtube"', '"rank": { "name": "te1egram"']), /rank\.name "te1egram" is the name of telegram/);
     await finds(changed([Y, '"name": "YouTube"', '"name": "\u2715"']), /name "\u2715" has no letter and no digit/);
+    for (const name of ['Te1egrarn', 'T3l3gram']) await finds(changed([Y, '"name": "YouTube"', `"name": "${name}"`]), /name ".*" is the name of telegram/);
+    // A name that only holds another one can be right here: the reviewers see it.
+    const { problems: held, warnings: seen } = await checkTree(changed([Y, '"name": "YouTube"', '"name": "Videos of Telegram"']));
+    assert.ok(!held.some((p) => p.includes('the name of')));
+    assert.ok(seen.includes('networks/youtube/network.json: name "Videos of Telegram" holds the name of telegram'), seen.join('\n'));
     // Which letters are used in a language is for people to judge: the reviewers see each one.
     const { problems, warnings } = await checkTree(changed([Y, '"name": "YouTube"', '"name": "Te\u026aegr\u00e0m"']));
     assert.ok(!problems.some((p) => p.includes('is the name of')));
     assert.deepEqual(warnings.filter((w) => !w.includes('"more"')), ['networks/youtube/network.json: name "Te\u026aegr\u00e0m" has U+026A U+00E0: look at each one next to the names that are here']);
+});
+
+test('register: each network without a definition says how its name is compared, and the others do not', async () => {
+    const R = 'register.json';
+    await finds(changed([R, '"definition": false, "name_is": "word"', '"definition": false']), /register\.json: poker: name_is must be "brand" or "word"/);
+    await finds(changed([R, '"definition": true', '"definition": true, "name_is": "word"']), /register\.json: twitter: name_is must be left out/);
+    await finds(changed([R, '"name_is": "word"', '"name_is": "verb"']), /schema/);
 });
 
 test('register: the ranges hold every number once, in order', async () => {
